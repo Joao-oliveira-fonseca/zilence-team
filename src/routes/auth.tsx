@@ -4,7 +4,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { signInWithGoogle } from "@/lib/google-auth";
+import { readOAuthError, signInWithGoogle } from "@/lib/google-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,6 +59,8 @@ function AuthPage() {
       }
     });
     void enterAfterSignIn();
+    const oauthError = readOAuthError();
+    if (oauthError) toast.error(oauthError);
     supabase.rpc("has_any_coach").then(({ data }) => setCanBootstrap(data === false));
     return () => {
       active = false;
@@ -115,23 +117,11 @@ function AuthPage() {
 
   async function social() {
     setBusy(true);
-    try {
-      // Return to an existing public page; the auth listener handles late sessions.
-      const result = await signInWithGoogle();
-      if (result.error) {
-        toast.error(t("common.error"));
-        return;
-      }
-      if (result.redirected) return;
-      const { data, error } = await supabase.auth.getUser();
-      if (error || !data.user) {
-        toast.error(t("common.error"));
-        return;
-      }
-      navigate({ to: "/home", replace: true });
-    } catch {
+    // Supabase redirects to Google; the session (implicit hash or PKCE code)
+    // is picked up on return to /auth by the auth listener above.
+    const { error } = await signInWithGoogle();
+    if (error) {
       toast.error(t("common.error"));
-    } finally {
       setBusy(false);
     }
   }
