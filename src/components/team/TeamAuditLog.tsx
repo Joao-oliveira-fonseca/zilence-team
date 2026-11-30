@@ -16,6 +16,7 @@ const ACTION_CATEGORY: Record<string, Filter> = {
   "role.coach_removed": "roles",
   "account.player_linked": "accounts",
   "account.invited": "accounts",
+  "account.rejected": "accounts",
   "team.settings_updated": "team",
 };
 
@@ -24,6 +25,7 @@ const ACTION_KEY: Record<string, TranslationKey> = {
   "role.coach_removed": "audit.action.role.coach_removed",
   "account.player_linked": "audit.action.account.player_linked",
   "account.invited": "audit.action.account.invited",
+  "account.rejected": "audit.action.account.rejected",
   "team.settings_updated": "audit.action.team.settings_updated",
 };
 

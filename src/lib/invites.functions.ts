@@ -78,3 +78,45 @@ export const invitePlayer = createServerFn({ method: "POST" })
 
     return { existing };
   });
+
+/** Coach-only: reject a pending account without touching approved team members. */
+export const rejectPendingAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ userId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isCoach, error: roleError } = await context.supabase.rpc("is_coach", {
+      _user_id: context.userId,
+    });
+    if (roleError || !isCoach || data.userId === context.userId) throw new Error("forbidden");
+
+    const { data: pending, error: pendingError } = await context.supabase.rpc("pending_accounts");
+    if (pendingError) throw new Error("pending_read_failed");
+    const account = pending?.find((item) => item.id === data.userId);
+    if (!account) throw new Error("account_not_pending");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Recheck current membership before the destructive operation, not just UI state.
+    const [roles, players] = await Promise.all([
+      supabaseAdmin.from("user_roles").select("id").eq("user_id", data.userId).limit(1),
+      supabaseAdmin.from("players").select("id").eq("user_id", data.userId).limit(1),
+    ]);
+    if (roles.error || players.error) throw new Error("membership_read_failed");
+    if (roles.data.length || players.data.length) throw new Error("account_not_pending");
+
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
+    if (error) throw new Error("account_delete_failed");
+
+    const { data: actor } = await context.supabase.from("profiles")
+      .select("display_name, email").eq("id", context.userId).maybeSingle();
+    const { error: auditError } = await context.supabase.from("audit_log").insert({
+      actor_id: context.userId,
+      actor_name: actor?.display_name ?? actor?.email ?? "—",
+      action: "account.rejected",
+      entity_type: "user",
+      entity_id: account.id,
+      entity_label: account.display_name ?? account.email,
+      details: { account: account.email ?? "—" },
+    });
+    if (auditError) console.warn("audit_log insert failed:", auditError.message);
+    return { deleted: true };
+  });

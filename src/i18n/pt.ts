@@ -560,6 +560,12 @@ export const pt = {
   "team.pendingAccounts": "Contas aguardando liberação",
   "team.pendingHint": "Promova uma conta ainda não vinculada ou associe-a a um jogador em Players.",
   "team.makeCoach": "Tornar coach",
+  "team.rejectAccount": "Recusar",
+  "team.rejectAccountTitle": "Recusar a conta de {name}?",
+  "team.rejectAccountBody": "Esta conta pendente será excluída permanentemente e removida da lista de liberação. A pessoa poderá solicitar acesso novamente criando uma nova conta. Esta ação não pode ser desfeita.",
+  "team.rejectAccountConfirm": "Recusar e excluir",
+  "team.accountRejected": "Conta recusada e excluída",
+  "team.accountNotPending": "Esta conta não está mais pendente. Atualizamos a lista; nenhuma conta foi excluída.",
   "team.makePlayer": "Tornar jogador",
   "team.makePlayerTitle": "Tornar {name} jogador",
   "team.makePlayerBody": "Escolha o perfil de jogador que será vinculado a esta conta.",
@@ -594,6 +600,7 @@ export const pt = {
   "audit.action.role.coach_removed": "Função de coach removida",
   "audit.action.account.player_linked": "Conta vinculada a um jogador",
   "audit.action.account.invited": "Convite de conta enviado",
+  "audit.action.account.rejected": "Conta pendente recusada e excluída",
   "audit.action.team.settings_updated": "Informações da equipe atualizadas",
 } as const;
 

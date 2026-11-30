@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Loader2, Mail, Shield, ShieldMinus, ShieldPlus, UserRound, UserRoundPlus } from "lucide-react";
+import { Loader2, Mail, Shield, ShieldMinus, ShieldPlus, Trash2, UserRound, UserRoundPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { EmptyState, PlayerAvatar, PositionBadge, Section, StatCard } from "@/co
 import { supabase } from "@/integrations/supabase/client";
 import { pendingAccountsQueryOptions, playersQueryOptions, profilesQueryOptions, userRolesQueryOptions } from "@/lib/queries";
 import { writeAuditEntry } from "@/lib/audit";
+import { rejectPendingAccount } from "@/lib/invites.functions";
 import { useI18n } from "@/i18n";
 
 type PendingAccount = { id: string; email: string | null; display_name: string | null };
@@ -24,6 +26,8 @@ export function TeamMembers() {
   const { data: roles } = useSuspenseQuery(userRolesQueryOptions);
   const { data: pending } = useSuspenseQuery(pendingAccountsQueryOptions);
   const [removing, setRemoving] = useState<PendingAccount | null>(null);
+  const [rejecting, setRejecting] = useState<PendingAccount | null>(null);
+  const rejectAccount = useServerFn(rejectPendingAccount);
   const [assigningPlayer, setAssigningPlayer] = useState<PendingAccount | null>(null);
   const [selectedPlayer, setSelectedPlayer] = useState("");
   const unlinkedPlayers = players.filter((player) => player.user_id === null);
@@ -61,7 +65,8 @@ export function TeamMembers() {
 
   const makePlayer = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("link_player_account", { _player_id: selectedPlayer, _user_id: assigningPlayer!.id });
+      if (!assigningPlayer || !selectedPlayer) throw new Error("account_not_selected");
+      const { error } = await supabase.rpc("link_player_account", { _player_id: selectedPlayer, _user_id: assigningPlayer.id });
       if (error) throw error;
       const linked = players.find((player) => player.id === selectedPlayer);
       await writeAuditEntry({
@@ -69,7 +74,7 @@ export function TeamMembers() {
         entityType: "player",
         entityId: selectedPlayer,
         entityLabel: linked?.nickname ?? null,
-        details: { account: assigningPlayer!.email ?? assigningPlayer!.display_name ?? "—" },
+        details: { account: assigningPlayer.email ?? assigningPlayer.display_name ?? "—" },
       });
     },
     onSuccess: () => {
@@ -99,6 +104,20 @@ export function TeamMembers() {
       invalidateMembers();
     },
     onError: (error) => toast.error(t(error.message.includes("last_coach") ? "team.lastCoach" : "common.error")),
+  });
+
+  const reject = useMutation({
+    mutationFn: (account: PendingAccount) => rejectAccount({ data: { userId: account.id } }),
+    onSuccess: () => {
+      toast.success(t("team.accountRejected"));
+      setRejecting(null);
+      invalidateMembers();
+      queryClient.invalidateQueries({ queryKey: ["audit-log"] });
+    },
+    onError: (error) => {
+      toast.error(t(error.message.includes("account_not_pending") ? "team.accountNotPending" : "common.error"));
+      invalidateMembers();
+    },
   });
 
   return (
@@ -143,11 +162,14 @@ export function TeamMembers() {
                     <p className="truncate text-xs text-muted-foreground">{account.email}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant="soft" disabled={makePlayer.isPending} onClick={() => { setAssigningPlayer(account); setSelectedPlayer(""); }}>
+                    <Button size="sm" variant="soft" disabled={makePlayer.isPending || reject.isPending} onClick={() => { setAssigningPlayer(account); setSelectedPlayer(""); }}>
                       <UserRoundPlus />{t("team.makePlayer")}
                     </Button>
-                    <Button size="sm" variant="outline" disabled={promote.isPending} onClick={() => promote.mutate(account)}>
+                    <Button size="sm" variant="outline" disabled={promote.isPending || reject.isPending} onClick={() => promote.mutate(account)}>
                       <ShieldPlus />{t("team.makeCoach")}
+                    </Button>
+                    <Button size="sm" variant="ghost" className="text-destructive" disabled={promote.isPending || makePlayer.isPending || reject.isPending} onClick={() => setRejecting(account)}>
+                      <Trash2 />{t("team.rejectAccount")}
                     </Button>
                   </div>
                 </li>
@@ -216,6 +238,21 @@ export function TeamMembers() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={Boolean(rejecting)} onOpenChange={(open) => { if (!open && !reject.isPending) setRejecting(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("team.rejectAccountTitle", { name: rejecting?.display_name ?? rejecting?.email ?? "" })}</AlertDialogTitle>
+            <AlertDialogDescription>{t("team.rejectAccountBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={reject.isPending}>{t("common.cancel")}</AlertDialogCancel>
+            <Button variant="destructive" disabled={reject.isPending} onClick={() => { if (rejecting) reject.mutate(rejecting); }}>
+              {reject.isPending ? <Loader2 className="animate-spin" /> : <Trash2 />}{t("team.rejectAccountConfirm")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={Boolean(removing)} onOpenChange={(open) => !open && setRemoving(null)}>
         <AlertDialogContent>
