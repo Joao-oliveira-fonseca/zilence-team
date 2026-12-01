@@ -1,5 +1,16 @@
 # ZILENCE Roadmap
 
+## Ajuste — Recusar contas pendentes
+- [x] Adicionar Recusar com confirmação de exclusão, proteção de integrantes aprovados e registro de auditoria
+
+## Expansão — VALORANT
+- [ ] Confirmar o banco de destino antes de alterações de estrutura ou permissões (bloqueado: Lovable Cloud do preview e projeto externo citado para Vercel são diferentes)
+- [ ] Auditar autenticação, tabelas, políticas, funções e navegação atuais
+- [ ] Separar equipes e permissões por modalidade, com administrador global explicitamente autorizado
+- [ ] Implementar seleção de modalidade sem substituir o ambiente de LoL
+- [ ] Implementar elenco, IGL, agentes, avaliações, históricos, observações, treinamentos e calendário de VALORANT
+- [ ] Preservar dados de LoL, identidade visual e idiomas existentes
+
 ## Correção — Login Google no preview e na Vercel
 - [x] Usar o endereço hospedado de autenticação, mantendo o retorno no site de origem
 - [ ] Liberar `https://zilence-team-psi.vercel.app/**` em Users → Auth settings → Advanced → Redirect URLs (bloqueado: essa lista só pode ser editada pelo usuário na interface)
