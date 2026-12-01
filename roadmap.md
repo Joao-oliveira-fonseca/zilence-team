@@ -4,8 +4,10 @@
 - [x] Adicionar Recusar com confirmação de exclusão, proteção de integrantes aprovados e registro de auditoria
 
 ## Expansão — VALORANT
-- [ ] Confirmar o banco de destino antes de alterações de estrutura ou permissões (bloqueado: Lovable Cloud do preview e projeto externo citado para Vercel são diferentes)
-- [ ] Auditar autenticação, tabelas, políticas, funções e navegação atuais
+- [x] Registrar escolha do projeto externo cwqvvdlmibzzotucvjqt como banco oficial desejado para Preview e Vercel
+- [x] Auditar conexão local, estrutura acessível do Lovable Cloud e configuração incorporada ao código público da Vercel, somente por leitura
+- [ ] Confirmar tabelas, relações, políticas e dados de LoL no projeto externo antes de qualquer implementação (bloqueado: sem acesso ao projeto externo; aguardando estrutura e contagens enviadas pelo usuário)
+- [ ] Concluir auditoria comparativa de autenticação e dados após receber a estrutura do projeto externo
 - [ ] Separar equipes e permissões por modalidade, com administrador global explicitamente autorizado
 - [ ] Implementar seleção de modalidade sem substituir o ambiente de LoL
 - [ ] Implementar elenco, IGL, agentes, avaliações, históricos, observações, treinamentos e calendário de VALORANT
