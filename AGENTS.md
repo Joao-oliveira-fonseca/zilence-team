@@ -39,3 +39,5 @@ use the editor.
 - Shared content carries a `visibility_level` (`private` default, `player`, `team`); coach notes never get one. Why: sharing is managed centrally in Visibility Control.
 - All UI text goes through `src/i18n` (`pt` is the source dictionary, `es` must mirror every key; a test enforces it). Why: per-user language saved on `profiles.language`.
 - Few main areas: coach routes under `src/routes/_authenticated/_coach/`, player routes under `_player/`, each gated by a role check in its pathless layout. Sub-features go in tabs, dialogs and sheets, not new routes. Why: the spec forbids one page per feature.
+- VALORANT screen preparation lives in one coach-only workspace route with seven section search values and local form state only; it never reads or writes competitive tables. Why: external database analysis and modality permissions are pending, so LoL data must remain isolated.
+- VALORANT agent metadata is a bundled public catalog with real icons in public/assets/valorant; do not use internal asset pointers for these images. Why: the same static images must work on independent Vercel deployments.

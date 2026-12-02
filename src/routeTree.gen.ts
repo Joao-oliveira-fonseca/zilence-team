@@ -22,6 +22,7 @@ import { Route as AuthenticatedCoachOverviewRouteImport } from './routes/_authen
 import { Route as AuthenticatedCoachPlayersRouteImport } from './routes/_authenticated/_coach/players'
 import { Route as AuthenticatedCoachSettingsRouteImport } from './routes/_authenticated/_coach/settings'
 import { Route as AuthenticatedCoachTeamRouteImport } from './routes/_authenticated/_coach/team'
+import { Route as AuthenticatedCoachValorantRouteImport } from './routes/_authenticated/_coach/valorant'
 import { Route as AuthenticatedCoachVisibilityRouteImport } from './routes/_authenticated/_coach/visibility'
 import { Route as AuthenticatedPlayerDashboardRouteImport } from './routes/_authenticated/_player/dashboard'
 import { Route as AuthenticatedPlayerHubRouteImport } from './routes/_authenticated/_player/hub'
@@ -96,6 +97,12 @@ const AuthenticatedCoachTeamRoute = AuthenticatedCoachTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AuthenticatedCoachRouteRoute,
 } as any)
+const AuthenticatedCoachValorantRoute =
+  AuthenticatedCoachValorantRouteImport.update({
+    id: '/valorant',
+    path: '/valorant',
+    getParentRoute: () => AuthenticatedCoachRouteRoute,
+  } as any)
 const AuthenticatedCoachVisibilityRoute =
   AuthenticatedCoachVisibilityRouteImport.update({
     id: '/visibility',
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/players': typeof AuthenticatedCoachPlayersRoute
   '/settings': typeof AuthenticatedCoachSettingsRoute
   '/team': typeof AuthenticatedCoachTeamRoute
+  '/valorant': typeof AuthenticatedCoachValorantRoute
   '/visibility': typeof AuthenticatedCoachVisibilityRoute
   '/dashboard': typeof AuthenticatedPlayerDashboardRoute
   '/hub': typeof AuthenticatedPlayerHubRoute
@@ -154,6 +162,7 @@ export interface FileRoutesByTo {
   '/players': typeof AuthenticatedCoachPlayersRoute
   '/settings': typeof AuthenticatedCoachSettingsRoute
   '/team': typeof AuthenticatedCoachTeamRoute
+  '/valorant': typeof AuthenticatedCoachValorantRoute
   '/visibility': typeof AuthenticatedCoachVisibilityRoute
   '/dashboard': typeof AuthenticatedPlayerDashboardRoute
   '/hub': typeof AuthenticatedPlayerHubRoute
@@ -175,6 +184,7 @@ export interface FileRoutesById {
   '/_authenticated/_coach/players': typeof AuthenticatedCoachPlayersRoute
   '/_authenticated/_coach/settings': typeof AuthenticatedCoachSettingsRoute
   '/_authenticated/_coach/team': typeof AuthenticatedCoachTeamRoute
+  '/_authenticated/_coach/valorant': typeof AuthenticatedCoachValorantRoute
   '/_authenticated/_coach/visibility': typeof AuthenticatedCoachVisibilityRoute
   '/_authenticated/_player/dashboard': typeof AuthenticatedPlayerDashboardRoute
   '/_authenticated/_player/hub': typeof AuthenticatedPlayerHubRoute
@@ -194,6 +204,7 @@ export interface FileRouteTypes {
     | '/players'
     | '/settings'
     | '/team'
+    | '/valorant'
     | '/visibility'
     | '/dashboard'
     | '/hub'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/players'
     | '/settings'
     | '/team'
+    | '/valorant'
     | '/visibility'
     | '/dashboard'
     | '/hub'
@@ -231,6 +243,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_coach/players'
     | '/_authenticated/_coach/settings'
     | '/_authenticated/_coach/team'
+    | '/_authenticated/_coach/valorant'
     | '/_authenticated/_coach/visibility'
     | '/_authenticated/_player/dashboard'
     | '/_authenticated/_player/hub'
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoachTeamRouteImport
       parentRoute: typeof AuthenticatedCoachRouteRoute
     }
+    '/_authenticated/_coach/valorant': {
+      id: '/_authenticated/_coach/valorant'
+      path: '/valorant'
+      fullPath: '/valorant'
+      preLoaderRoute: typeof AuthenticatedCoachValorantRouteImport
+      parentRoute: typeof AuthenticatedCoachRouteRoute
+    }
     '/_authenticated/_coach/visibility': {
       id: '/_authenticated/_coach/visibility'
       path: '/visibility'
@@ -383,6 +403,7 @@ interface AuthenticatedCoachRouteRouteChildren {
   AuthenticatedCoachPlayersRoute: typeof AuthenticatedCoachPlayersRoute
   AuthenticatedCoachSettingsRoute: typeof AuthenticatedCoachSettingsRoute
   AuthenticatedCoachTeamRoute: typeof AuthenticatedCoachTeamRoute
+  AuthenticatedCoachValorantRoute: typeof AuthenticatedCoachValorantRoute
   AuthenticatedCoachVisibilityRoute: typeof AuthenticatedCoachVisibilityRoute
 }
 
@@ -394,6 +415,7 @@ const AuthenticatedCoachRouteRouteChildren: AuthenticatedCoachRouteRouteChildren
     AuthenticatedCoachPlayersRoute: AuthenticatedCoachPlayersRoute,
     AuthenticatedCoachSettingsRoute: AuthenticatedCoachSettingsRoute,
     AuthenticatedCoachTeamRoute: AuthenticatedCoachTeamRoute,
+    AuthenticatedCoachValorantRoute: AuthenticatedCoachValorantRoute,
     AuthenticatedCoachVisibilityRoute: AuthenticatedCoachVisibilityRoute,
   }
 

@@ -1,0 +1,69 @@
+import { useId, type ReactNode } from "react";
+import { Database, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useI18n, type TranslationKey } from "@/i18n";
+
+export const sections = ["overview", "players", "operations", "analysis", "visibility", "team", "settings"] as const;
+export type ValorantSection = (typeof sections)[number];
+export const roles = ["duelist", "initiator", "controller", "sentinel", "flex"] as const;
+export const categories = ["mechanics", "sense", "communication", "utility", "consistency", "competitiveness"] as const;
+
+export function ConnectionStatus() {
+  const { t } = useI18n();
+  return <div role="status" className="mb-6 flex items-center gap-2 border-l-2 border-primary bg-surface px-3 py-2 text-xs text-muted-foreground"><Database className="size-4 shrink-0 text-primary" />{t("val.pending")}</div>;
+}
+
+export function DraftDialog({ title, open, onOpenChange, children }: { title: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+  const { t } = useI18n();
+  return <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto">
+      <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{t("val.pending")}</DialogDescription></DialogHeader>
+      <form onSubmit={(event) => event.preventDefault()} className="space-y-5">
+        {children}
+        <DialogFooter className="gap-2"><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t("common.close")}</Button><Button type="submit" disabled>{t("common.save")}</Button></DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>;
+}
+
+export function Field({ label, children }: { label: TranslationKey; children: ReactNode }) {
+  const { t } = useI18n();
+  return <label className="flex min-w-0 flex-col gap-2 text-sm font-medium"><span>{t(label)}</span>{children}</label>;
+}
+
+export function Choice({ label, options, value, onChange, disabled = false }: { label: TranslationKey; options: readonly { value: string; label: string }[]; value?: string; onChange?: (value: string) => void; disabled?: boolean }) {
+  const { t } = useI18n();
+  const id = useId();
+  return <div className="flex min-w-0 flex-col gap-2 text-sm font-medium">
+    <label htmlFor={id}>{t(label)}</label>
+    <Select {...(value !== undefined ? { value } : {})} {...(onChange ? { onValueChange: onChange } : {})} disabled={disabled}>
+      <SelectTrigger id={id}><SelectValue placeholder={t("common.none")} /></SelectTrigger>
+      <SelectContent>{options.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
+    </Select>
+  </div>;
+}
+
+export function PlayerChoice() {
+  return <Choice label="val.selectPlayer" options={[]} disabled />;
+}
+
+export function Subviews({ items }: { items: readonly { id: string; label: TranslationKey; content: ReactNode }[] }) {
+  const { t } = useI18n();
+  return <Tabs defaultValue={items[0]?.id}>
+    <div className="mb-5 overflow-x-auto"><TabsList className="w-max">{items.map((item) => <TabsTrigger key={item.id} value={item.id}>{t(item.label)}</TabsTrigger>)}</TabsList></div>
+    {items.map((item) => <TabsContent key={item.id} value={item.id}>{item.content}</TabsContent>)}
+  </Tabs>;
+}
+
+export function Band({ title, children, action }: { title: TranslationKey; children: ReactNode; action?: ReactNode }) {
+  const { t } = useI18n();
+  return <section className="min-w-0 border-t border-border py-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-xl font-semibold uppercase">{t(title)}</h2>{action}</div>{children}</section>;
+}
+
+export function AddButton({ label, onClick }: { label: TranslationKey; onClick: () => void }) {
+  const { t } = useI18n();
+  return <Button size="sm" onClick={onClick}><Plus />{t(label)}</Button>;
+}
