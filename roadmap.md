@@ -7,7 +7,7 @@
 - [x] Registrar escolha do projeto externo cwqvvdlmibzzotucvjqt como banco oficial desejado para Preview e Vercel
 - [x] Auditar conexão local, estrutura acessível do Lovable Cloud e configuração incorporada ao código público da Vercel, somente por leitura
 - [ ] Confirmar tabelas, relações, políticas e dados de LoL no projeto externo antes da integração de dados (bloqueado: sem acesso ao projeto externo; aguardando estrutura e contagens enviadas pelo usuário)
-- [ ] Preparar telas isoladas de VALORANT, com formulários e estados vazios, sem persistência ou mudanças no banco/login (autorizado em 02/12/2026)
+- [x] Preparar telas isoladas de VALORANT, com formulários e estados vazios, sem persistência ou mudanças no banco/login (autorizado em 02/12/2026)
 - [ ] Concluir auditoria comparativa de autenticação e dados após receber a estrutura do projeto externo
 - [ ] Separar equipes e permissões por modalidade, com administrador global explicitamente autorizado
 - [ ] Implementar seleção de modalidade sem substituir o ambiente de LoL

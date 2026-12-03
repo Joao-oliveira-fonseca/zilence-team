@@ -52,7 +52,7 @@ export function PlayerChoice() {
 
 export function Subviews({ items }: { items: readonly { id: string; label: TranslationKey; content: ReactNode }[] }) {
   const { t } = useI18n();
-  return <Tabs defaultValue={items[0]?.id}>
+  return <Tabs defaultValue={items[0]?.id ?? ""}>
     <div className="mb-5 overflow-x-auto"><TabsList className="w-max">{items.map((item) => <TabsTrigger key={item.id} value={item.id}>{t(item.label)}</TabsTrigger>)}</TabsList></div>
     {items.map((item) => <TabsContent key={item.id} value={item.id}>{item.content}</TabsContent>)}
   </Tabs>;

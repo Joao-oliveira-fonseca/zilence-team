@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 import { ValorantWorkspace } from "@/components/valorant/ValorantWorkspace";
-import { sections } from "@/components/valorant/shared";
+import { sections, type ValorantSection } from "@/components/valorant/shared";
 
 // Screen preparation only: no competitive queries or mutations until the
 // external database and modality-specific authorization have been audited.
 export const Route = createFileRoute("/_authenticated/_coach/valorant")({
-  validateSearch: z.object({ section: z.enum(sections).catch("overview").default("overview") }),
+  validateSearch: (search: Record<string, unknown>): { section: ValorantSection } => {
+    const section = search["section"];
+    return { section: sections.find((value) => value === section) ?? "overview" };
+  },
   head: () => ({ meta: [
     { title: "VALORANT — ZILENCE" },
     { name: "description", content: "Preparação do ambiente VALORANT da ZILENCE: elenco, agentes, avaliações e calendário competitivo." },
