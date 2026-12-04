@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n, type TranslationKey } from "@/i18n";
+import { usePlayers } from "./data";
 
 export const sections = ["overview", "players", "operations", "analysis", "visibility", "team", "settings"] as const;
 export type ValorantSection = (typeof sections)[number];
@@ -16,14 +17,14 @@ export function ConnectionStatus() {
   return <div role="status" className="mb-6 flex items-center gap-2 border-l-2 border-primary bg-surface px-3 py-2 text-xs text-muted-foreground"><Database className="size-4 shrink-0 text-primary" />{t("val.pending")}</div>;
 }
 
-export function DraftDialog({ title, open, onOpenChange, children }: { title: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) {
+export function DraftDialog({ title, open, onOpenChange, children, onSave, saving = false, onDelete }: { title: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode; onSave?: () => void; saving?: boolean; onDelete?: () => void }) {
   const { t } = useI18n();
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto">
-      <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{t("val.pending")}</DialogDescription></DialogHeader>
-      <form onSubmit={(event) => event.preventDefault()} className="space-y-5">
+      <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription className="sr-only">{title}</DialogDescription></DialogHeader>
+      <form onSubmit={(event) => { event.preventDefault(); onSave?.(); }} className="space-y-5">
         {children}
-        <DialogFooter className="gap-2"><Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t("common.close")}</Button><Button type="submit" disabled>{t("common.save")}</Button></DialogFooter>
+        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{t("common.save")}</Button>}</DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;
@@ -46,8 +47,10 @@ export function Choice({ label, options, value, onChange, disabled = false }: { 
   </div>;
 }
 
-export function PlayerChoice() {
-  return <Choice label="val.selectPlayer" options={[]} disabled />;
+export function PlayerChoice({ value, onChange, allowNone = false }: { value?: string; onChange?: (value: string) => void; allowNone?: boolean }) {
+  const { t } = useI18n();
+  const { data = [] } = usePlayers();
+  return <Choice label="val.selectPlayer" value={value ?? (allowNone ? "none" : "")} onChange={onChange} disabled={!onChange} options={[...(allowNone ? [{ value: "none", label: t("common.none") }] : []), ...data.map((p) => ({ value: p.id, label: p.nickname }))]} />;
 }
 
 export function Subviews({ items }: { items: readonly { id: string; label: TranslationKey; content: ReactNode }[] }) {
