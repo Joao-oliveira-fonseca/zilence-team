@@ -20,18 +20,19 @@ export type Database = {
           actor_id: string
           actor_name: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity_id: string | null
           entity_label: string | null
           entity_type: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
           actor_name: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_label?: string | null
           entity_type: string
@@ -42,7 +43,7 @@ export type Database = {
           actor_id?: string
           actor_name?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_label?: string | null
           entity_type?: string
@@ -58,6 +59,7 @@ export type Database = {
           notes: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -102,6 +104,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["visibility_level"]
         }
+        ComputedFields: never
         Insert: {
           coach_notes?: string | null
           created_at?: string
@@ -172,6 +175,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["visibility_level"]
         }
+        ComputedFields: never
         Insert: {
           champion_id: string
           champion_name: string
@@ -223,6 +227,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           category?: Database["public"]["Enums"]["coach_note_category"]
@@ -277,6 +282,7 @@ export type Database = {
           visibility: Database["public"]["Enums"]["visibility_level"]
           win_conditions: string | null
         }
+        ComputedFields: never
         Insert: {
           analysis_date?: string
           coach_name?: string | null
@@ -328,7 +334,7 @@ export type Database = {
       notifications: {
         Row: {
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           entity_id: string
           entity_type: string
           id: string
@@ -336,9 +342,10 @@ export type Database = {
           read_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           entity_id: string
           entity_type: string
           id?: string
@@ -348,7 +355,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           entity_id?: string
           entity_type?: string
           id?: string
@@ -370,7 +377,7 @@ export type Database = {
         Row: {
           coach_id: string | null
           coach_name: string | null
-          comments: Json
+          comments: NonNullable<Json>
           created_at: string
           evaluated_at: string
           id: string
@@ -380,15 +387,16 @@ export type Database = {
           micro_avg: number | null
           overall: number | null
           player_id: string
-          scores: Json
+          scores: NonNullable<Json>
           teamplay_avg: number | null
           updated_at: string
           visibility: Database["public"]["Enums"]["visibility_level"]
         }
+        ComputedFields: never
         Insert: {
           coach_id?: string | null
           coach_name?: string | null
-          comments?: Json
+          comments?: NonNullable<Json>
           created_at?: string
           evaluated_at?: string
           id?: string
@@ -398,7 +406,7 @@ export type Database = {
           micro_avg?: number | null
           overall?: number | null
           player_id: string
-          scores?: Json
+          scores?: NonNullable<Json>
           teamplay_avg?: number | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["visibility_level"]
@@ -406,7 +414,7 @@ export type Database = {
         Update: {
           coach_id?: string | null
           coach_name?: string | null
-          comments?: Json
+          comments?: NonNullable<Json>
           created_at?: string
           evaluated_at?: string
           id?: string
@@ -416,7 +424,7 @@ export type Database = {
           micro_avg?: number | null
           overall?: number | null
           player_id?: string
-          scores?: Json
+          scores?: NonNullable<Json>
           teamplay_avg?: number | null
           updated_at?: string
           visibility?: Database["public"]["Enums"]["visibility_level"]
@@ -448,6 +456,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -496,6 +505,7 @@ export type Database = {
           language: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -518,7 +528,7 @@ export type Database = {
       }
       scrim_games: {
         Row: {
-          bans: Json
+          bans: NonNullable<Json>
           created_at: string
           created_by: string | null
           duration_minutes: number | null
@@ -528,15 +538,16 @@ export type Database = {
           observations: string | null
           opponent_composition: string[]
           participant_ids: string[]
-          picks: Json
+          picks: NonNullable<Json>
           positives: string | null
           result: Database["public"]["Enums"]["scrim_result"] | null
           session_id: string
           updated_at: string
           zilence_composition: string[]
         }
+        ComputedFields: never
         Insert: {
-          bans?: Json
+          bans?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           duration_minutes?: number | null
@@ -546,7 +557,7 @@ export type Database = {
           observations?: string | null
           opponent_composition?: string[]
           participant_ids?: string[]
-          picks?: Json
+          picks?: NonNullable<Json>
           positives?: string | null
           result?: Database["public"]["Enums"]["scrim_result"] | null
           session_id: string
@@ -554,7 +565,7 @@ export type Database = {
           zilence_composition?: string[]
         }
         Update: {
-          bans?: Json
+          bans?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           duration_minutes?: number | null
@@ -564,7 +575,7 @@ export type Database = {
           observations?: string | null
           opponent_composition?: string[]
           participant_ids?: string[]
-          picks?: Json
+          picks?: NonNullable<Json>
           positives?: string | null
           result?: Database["public"]["Enums"]["scrim_result"] | null
           session_id?: string
@@ -589,6 +600,7 @@ export type Database = {
           session_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -628,6 +640,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["visibility_level"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -668,6 +681,7 @@ export type Database = {
           slogan: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           about?: string | null
           game?: string
@@ -703,6 +717,7 @@ export type Database = {
           updated_at: string
           visibility: Database["public"]["Enums"]["visibility_level"]
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["task_category"]
           created_at?: string
@@ -748,6 +763,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -759,6 +775,260 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      valorant_agent_pool: {
+        Row: {
+          agent_id: string
+          agent_name: string
+          comment: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          player_id: string
+          rating: number
+          updated_at: string
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        ComputedFields: never
+        Insert: {
+          agent_id: string
+          agent_name: string
+          comment?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          player_id: string
+          rating?: number
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          agent_id?: string
+          agent_name?: string
+          comment?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          player_id?: string
+          rating?: number
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "valorant_agent_pool_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "valorant_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      valorant_coach_notes: {
+        Row: {
+          author_name: string
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          pinned: boolean
+          player_id: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_name?: string
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          pinned?: boolean
+          player_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          pinned?: boolean
+          player_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "valorant_coach_notes_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "valorant_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      valorant_evaluations: {
+        Row: {
+          coach_id: string | null
+          coach_name: string | null
+          comments: NonNullable<Json>
+          created_at: string
+          evaluated_at: string
+          id: string
+          overall: number | null
+          player_id: string
+          scores: NonNullable<Json>
+          updated_at: string
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id?: string | null
+          coach_name?: string | null
+          comments?: NonNullable<Json>
+          created_at?: string
+          evaluated_at?: string
+          id?: string
+          overall?: number | null
+          player_id: string
+          scores?: NonNullable<Json>
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          coach_id?: string | null
+          coach_name?: string | null
+          comments?: NonNullable<Json>
+          created_at?: string
+          evaluated_at?: string
+          id?: string
+          overall?: number | null
+          player_id?: string
+          scores?: NonNullable<Json>
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "valorant_evaluations_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "valorant_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      valorant_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          ends_at: string | null
+          event_type: Database["public"]["Enums"]["event_type"]
+          id: string
+          location: string | null
+          opponent: string | null
+          participant_ids: string[]
+          starts_at: string
+          timezone: string
+          title: string
+          updated_at: string
+          visibility: Database["public"]["Enums"]["visibility_level"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          event_type?: Database["public"]["Enums"]["event_type"]
+          id?: string
+          location?: string | null
+          opponent?: string | null
+          participant_ids?: string[]
+          starts_at: string
+          timezone?: string
+          title: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          ends_at?: string | null
+          event_type?: Database["public"]["Enums"]["event_type"]
+          id?: string
+          location?: string | null
+          opponent?: string | null
+          participant_ids?: string[]
+          starts_at?: string
+          timezone?: string
+          title?: string
+          updated_at?: string
+          visibility?: Database["public"]["Enums"]["visibility_level"]
+        }
+        Relationships: []
+      }
+      valorant_players: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_igl: boolean
+          main_role: Database["public"]["Enums"]["valorant_role"]
+          nickname: string
+          rank: string | null
+          real_name: string | null
+          region: string | null
+          roster_slot: Database["public"]["Enums"]["roster_slot"]
+          secondary_role: Database["public"]["Enums"]["valorant_role"] | null
+          status: Database["public"]["Enums"]["player_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_igl?: boolean
+          main_role?: Database["public"]["Enums"]["valorant_role"]
+          nickname: string
+          rank?: string | null
+          real_name?: string | null
+          region?: string | null
+          roster_slot?: Database["public"]["Enums"]["roster_slot"]
+          secondary_role?: Database["public"]["Enums"]["valorant_role"] | null
+          status?: Database["public"]["Enums"]["player_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_igl?: boolean
+          main_role?: Database["public"]["Enums"]["valorant_role"]
+          nickname?: string
+          rank?: string | null
+          real_name?: string | null
+          region?: string | null
+          roster_slot?: Database["public"]["Enums"]["roster_slot"]
+          secondary_role?: Database["public"]["Enums"]["valorant_role"] | null
+          status?: Database["public"]["Enums"]["player_status"]
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -779,6 +1049,7 @@ export type Database = {
           video_url: string
           visibility: Database["public"]["Enums"]["visibility_level"]
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["vod_category"]
           coach_name?: string | null
@@ -834,6 +1105,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: Database["public"]["Enums"]["vod_category"]
           comment?: string | null
@@ -886,7 +1158,7 @@ export type Database = {
         Returns: boolean
       }
       can_read_vod_review: { Args: { _review_id: string }; Returns: boolean }
-      has_any_coach: { Args: never; Returns: boolean }
+      has_any_coach: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -899,7 +1171,11 @@ export type Database = {
         Args: { _player_id: string; _user_id: string }
         Returns: undefined
       }
-      my_player_id: { Args: never; Returns: string }
+      my_player_id: { Args: Record<PropertyKey, never>; Returns: string }
+      my_valorant_player_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       notify_recipients: {
         Args: {
           _entity_id: string
@@ -924,7 +1200,7 @@ export type Database = {
         Returns: undefined
       }
       pending_accounts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           display_name: string
@@ -933,7 +1209,10 @@ export type Database = {
         }[]
       }
       remove_coach_role: { Args: { _user_id: string }; Returns: undefined }
-      sync_task_deadline_notifications: { Args: never; Returns: undefined }
+      sync_task_deadline_notifications: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       unlink_player_account: {
         Args: { _player_id: string }
         Returns: undefined
@@ -959,6 +1238,7 @@ export type Database = {
         | "other"
       lol_position: "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT"
       player_status: "active" | "substitute" | "trial" | "inactive"
+      roster_slot: "starter" | "reserve"
       scrim_result: "WIN" | "LOSS"
       scrim_type:
         | "BO3"
@@ -976,6 +1256,12 @@ export type Database = {
         | "other"
       task_priority: "low" | "medium" | "high" | "urgent"
       task_status: "pending" | "in_progress" | "completed" | "overdue"
+      valorant_role:
+        | "duelist"
+        | "initiator"
+        | "controller"
+        | "sentinel"
+        | "flex"
       visibility_level: "private" | "player" | "team"
       vod_category:
         | "macro"
@@ -1134,6 +1420,7 @@ export const Constants = {
       ],
       lol_position: ["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"],
       player_status: ["active", "substitute", "trial", "inactive"],
+      roster_slot: ["starter", "reserve"],
       scrim_result: ["WIN", "LOSS"],
       scrim_type: [
         "BO3",
@@ -1153,6 +1440,7 @@ export const Constants = {
       ],
       task_priority: ["low", "medium", "high", "urgent"],
       task_status: ["pending", "in_progress", "completed", "overdue"],
+      valorant_role: ["duelist", "initiator", "controller", "sentinel", "flex"],
       visibility_level: ["private", "player", "team"],
       vod_category: [
         "macro",

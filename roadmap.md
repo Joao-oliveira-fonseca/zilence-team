@@ -66,3 +66,5 @@
 - [x] Contas aguardando liberação: permitir tornar jogador ou coach no Team Management
 - [x] Internacionalização, responsividade, otimização e revisão estática de segurança
 - [x] Compilação automática sem erros; testes e preview não executados por preferência do usuário
+
+- VALORANT: conectar as telas às tabelas valorant_* (banco criado no Lovable Cloud).
