@@ -1,20 +1,61 @@
 import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/common/Page";
 import { useI18n } from "@/i18n";
+import { memberQueryOptions } from "@/lib/member";
 import { AddButton, Choice, DraftDialog, Field, PlayerChoice, Subviews } from "./shared";
+import { useAgentPool, useEvaluations, useEvents, useNotes, usePlayers, useSave, useVisibilitySave, type ValNote, type ValTable } from "./data";
 
 export function NotesScreen() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  return <><div className="flex flex-wrap gap-3"><AddButton label="val.addNote" onClick={() => setOpen(true)} /><Input className="sm:max-w-xs" aria-label={t("notes.search")} placeholder={t("notes.search")} /></div><EmptyState text={t("val.noRecords")} /><DraftDialog title={t("val.addNote")} open={open} onOpenChange={setOpen}><PlayerChoice /><Field label="notes.title"><Input /></Field><Field label="notes.content"><Textarea rows={6} /></Field><Choice label="vis.level" options={[{ value: "private", label: t("val.private") }, { value: "player", label: t("val.shared") }]} /><div className="grid gap-4 sm:grid-cols-2"><Field label="ops.createdAt"><Input disabled value="—" /></Field><Field label="vis.coach"><Input disabled value="—" /></Field></div></DraftDialog></>;
+  const { data: notes } = useNotes();
+  const { data: players } = usePlayers();
+  const [editing, setEditing] = useState<ValNote | "new" | null>(null);
+  const [query, setQuery] = useState("");
+  const filtered = notes.filter((n) => `${n.title} ${n.content}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  return <><div className="flex flex-wrap gap-3"><AddButton label="val.addNote" onClick={() => setEditing("new")} /><Input className="sm:max-w-xs" aria-label={t("notes.search")} placeholder={t("notes.search")} value={query} onChange={(e) => setQuery(e.target.value)} /></div>{filtered.length ? <div className="mt-5 divide-y divide-border">{filtered.map((n) => <section key={n.id} className="py-4"><div className="flex flex-wrap items-start gap-3"><div className="min-w-0 flex-1"><h3 className="break-words font-semibold">{n.title}</h3><p className="mt-1 text-xs text-muted-foreground">{players.find((p) => p.id === n.player_id)?.nickname ?? t("common.none")} · {n.author_name}</p></div><Badge variant="soft">{t("val.private")}</Badge><Button variant="outline" size="sm" onClick={() => setEditing(n)}>{t("common.edit")}</Button></div><p className="mt-3 whitespace-pre-wrap break-words text-sm">{n.content}</p></section>)}</div> : <EmptyState text={t("val.noRecords")} />}{editing && <NoteEditor key={editing === "new" ? "new" : editing.id} note={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}</>;
 }
 
-export function VisibilityScreen() {
+function NoteEditor({ note, onClose }: { note: ValNote | null; onClose: () => void }) {
   const { t } = useI18n();
-  return <><Choice label="vis.category" options={[{ value: "all", label: t("common.all") }, { value: "evaluations", label: t("val.evaluations") }, { value: "agents", label: t("val.pool") }, { value: "notes", label: t("val.notes") }, { value: "events", label: t("val.calendar") }]} /><div className="mt-5 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-border text-xs text-muted-foreground"><tr>{(["vis.content", "vis.category", "vis.player.col", "vis.level", "vis.updated"] as const).map((key) => <th key={key} className="whitespace-nowrap px-3 py-3 font-medium">{t(key)}</th>)}</tr></thead><tbody><tr><td colSpan={5}><EmptyState text={t("val.noRecords")} /></td></tr></tbody></table></div></>;
+  const { data: member } = useSuspenseQuery(memberQueryOptions);
+  const [player, setPlayer] = useState(note?.player_id ?? "none");
+  const [title, setTitle] = useState(note?.title ?? "");
+  const [content, setContent] = useState(note?.content ?? "");
+  const save = useSave("valorant_coach_notes", onClose);
+  return <DraftDialog title={t(note ? "common.edit" : "val.addNote")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+    if (!title.trim()) return;
+    save.mutate({ ...(note ? { id: note.id } : {}), values: { title: title.trim(), content, player_id: player === "none" ? null : player, author_name: note?.author_name ?? member?.profile?.display_name ?? member?.email ?? "" } });
+  }}><Badge variant="soft">{t("val.private")}</Badge><PlayerChoice value={player} onChange={setPlayer} allowNone /><Field label="notes.title"><Input required value={title} onChange={(e) => setTitle(e.target.value)} /></Field><Field label="notes.content"><Textarea rows={6} value={content} onChange={(e) => setContent(e.target.value)} /></Field></DraftDialog>;
+}
+
+type SharedTable = Extract<ValTable, "valorant_evaluations" | "valorant_agent_pool" | "valorant_events">;
+type SharedRow = { id: string; table: SharedTable; title: string; playerId: string | null; visibility: "private" | "player" | "team"; updated: string };
+export function VisibilityScreen() {
+  const { t, locale } = useI18n();
+  const { data: players } = usePlayers();
+  const { data: evals } = useEvaluations();
+  const { data: pools } = useAgentPool();
+  const { data: events } = useEvents();
+  const [category, setCategory] = useState("all");
+  const rows: SharedRow[] = [
+    ...evals.map((e): SharedRow => ({ id: e.id, table: "valorant_evaluations", title: `${t("val.evaluations")} · ${new Date(e.evaluated_at).toLocaleDateString(locale)}`, playerId: e.player_id, visibility: e.visibility, updated: e.updated_at })),
+    ...pools.map((p): SharedRow => ({ id: p.id, table: "valorant_agent_pool", title: p.agent_name, playerId: p.player_id, visibility: p.visibility, updated: p.updated_at })),
+    ...events.map((e): SharedRow => ({ id: e.id, table: "valorant_events", title: e.title, playerId: null, visibility: e.visibility, updated: e.updated_at })),
+  ];
+  const categoryLabels = { valorant_evaluations: "val.evaluations", valorant_agent_pool: "val.pool", valorant_events: "val.calendar" } as const;
+  const filtered = rows.filter((r) => category === "all" || category === r.table);
+  return <><Choice label="vis.category" value={category} onChange={setCategory} options={[{ value: "all", label: t("common.all") }, ...Object.entries(categoryLabels).map(([value, label]) => ({ value, label: t(label) }))]} /><div className="mt-5 overflow-x-auto"><table className="w-full text-left text-sm"><thead className="border-b border-border text-xs text-muted-foreground"><tr>{(["vis.content", "vis.category", "vis.player.col", "vis.level", "vis.updated"] as const).map((key) => <th key={key} className="whitespace-nowrap px-3 py-3 font-medium">{t(key)}</th>)}</tr></thead><tbody>{filtered.map((r) => <tr key={`${r.table}-${r.id}`} className="border-b border-border"><td className="max-w-64 break-words px-3 py-3">{r.title}</td><td className="whitespace-nowrap px-3 py-3">{t(categoryLabels[r.table])}</td><td className="px-3 py-3">{players.find((p) => p.id === r.playerId)?.nickname ?? "—"}</td><td className="min-w-44 px-3 py-3"><VisibilityChoice row={r} /></td><td className="whitespace-nowrap px-3 py-3 text-xs text-muted-foreground">{new Date(r.updated).toLocaleDateString(locale)}</td></tr>)}{!filtered.length && <tr><td colSpan={5}><EmptyState text={t("val.noRecords")} /></td></tr>}</tbody></table></div></>;
+}
+
+function VisibilityChoice({ row }: { row: SharedRow }) {
+  const { t } = useI18n();
+  const save = useVisibilitySave(row.table);
+  return <Choice label="vis.level" value={row.visibility} disabled={save.isPending} onChange={(v) => { const visibility = (["private", "player", "team"] as const).find((x) => x === v); if (visibility) save.mutate({ id: row.id, visibility }); }} options={(["private", "player", "team"] as const).map((v) => ({ value: v, label: t(`vis.${v}`) }))} />;
 }
 
 export function TeamScreen() {

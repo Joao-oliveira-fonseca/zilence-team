@@ -1,75 +1,132 @@
 import { useState } from "react";
-import { Crosshair, Star, UserRound } from "lucide-react";
+import { Star, UserRound } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { EmptyState, StatCard } from "@/components/common/Page";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { memberQueryOptions } from "@/lib/member";
 import { AddButton, Band, categories, Choice, DraftDialog, Field, PlayerChoice, roles, Subviews } from "./shared";
+import { average, localDateInput, numericScores, textComments, useAgentPool, useEvaluations, useEvents, useNotes, usePlayers, useSave, type ValEvaluation, type ValInsert, type ValPlayer } from "./data";
 
 export function Roster() {
   const { t } = useI18n();
-  return <><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{[1, 2, 3, 4, 5].map((n) => <div key={n} className="rounded-md border border-dashed border-border p-4"><p className="eyebrow">{t("val.slot", { n })}</p><UserRound className="my-6 size-8 text-muted-foreground/40" /><p className="text-xs text-muted-foreground">—</p></div>)}</div><Band title="val.reserves"><EmptyState text={t("val.noPlayers")} /></Band></>;
+  const { data: players } = usePlayers();
+  const starters = players.filter((p) => p.roster_slot === "starter" && p.status !== "inactive");
+  const reserves = players.filter((p) => p.roster_slot === "reserve" && p.status !== "inactive");
+  const card = (p: ValPlayer) => <div key={p.id} className="min-w-0 rounded-md border border-border p-4"><UserRound className="mb-3 size-6 text-muted-foreground" /><p className="break-words font-semibold">{p.nickname}</p><p className="mt-1 text-xs text-muted-foreground">{t(`val.role.${p.main_role}`)}</p>{p.is_igl && <Badge variant="soft" className="mt-2">IGL</Badge>}</div>;
+  return <><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{starters.map(card)}{Array.from({ length: Math.max(0, 5 - starters.length) }, (_, i) => <div key={`empty-${i}`} className="rounded-md border border-dashed border-border p-4"><p className="eyebrow">{t("val.slot", { n: starters.length + i + 1 })}</p><UserRound className="my-6 size-8 text-muted-foreground/40" /><p className="text-xs text-muted-foreground">—</p></div>)}</div><Band title="val.reserves">{reserves.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{reserves.map(card)}</div> : <EmptyState text={t("val.noPlayers")} />}</Band></>;
 }
 
 export function PlayersScreen() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [profile, setProfile] = useState(false);
-  const [igl, setIgl] = useState(false);
+  const { data: players } = usePlayers();
+  const [editing, setEditing] = useState<ValPlayer | "new" | null>(null);
+  const [profile, setProfile] = useState<ValPlayer | null>(null);
+  const [query, setQuery] = useState("");
+  const [role, setRole] = useState("all");
+  const filtered = players.filter((p) => p.nickname.toLocaleLowerCase().includes(query.toLocaleLowerCase()) && (role === "all" || p.main_role === role));
   return <>
-    <div className="mb-5 flex flex-wrap items-center gap-3"><AddButton label="players.add" onClick={() => setOpen(true)} /><Button variant="outline" size="sm" onClick={() => setProfile(true)}><UserRound />{t("val.previewPlayer")}</Button></div>
+    <div className="mb-5"><AddButton label="players.add" onClick={() => setEditing("new")} /></div>
     <Subviews items={[
-      { id: "players", label: "nav.players", content: <><div className="flex flex-col gap-3 sm:flex-row"><Input className="sm:max-w-xs" aria-label={t("common.search")} placeholder={t("players.searchPlaceholder")} /><div className="w-full sm:w-48"><Choice label="val.role" options={[{ value: "all", label: t("common.all") }, ...roles.map((role) => ({ value: role, label: t(`val.role.${role}`) }))]} /></div></div><EmptyState text={t("val.noPlayers")} /></> },
+      { id: "players", label: "nav.players", content: <><div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><Input aria-label={t("common.search")} placeholder={t("players.searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} /><Choice label="val.role" value={role} onChange={setRole} options={[{ value: "all", label: t("common.all") }, ...roles.map((r) => ({ value: r, label: t(`val.role.${r}`) }))]} /></div>{filtered.length ? <div className="divide-y divide-border">{filtered.map((p) => <div key={p.id} className="flex flex-wrap items-center gap-3 py-4"><div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.nickname} {p.is_igl && <Badge variant="soft">IGL</Badge>}</p><p className="mt-1 text-xs text-muted-foreground">{t(`val.role.${p.main_role}`)} · {t(`status.${p.status}`)} · {t(p.roster_slot === "reserve" ? "val.reserves" : "val.starter")}</p></div><Button variant="outline" size="sm" onClick={() => setProfile(p)}>{t("val.previewPlayer")}</Button><Button variant="ghost" size="sm" onClick={() => setEditing(p)}>{t("common.edit")}</Button></div>)}</div> : <EmptyState text={t("val.noPlayers")} />}</> },
       { id: "roster", label: "val.roster", content: <Roster /> },
     ]} />
-    <DraftDialog title={t("players.createTitle")} open={open} onOpenChange={setOpen}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="players.nickname"><Input autoComplete="off" /></Field><Field label="players.realName"><Input /></Field>
-        <Field label="val.riotId"><Input /></Field><Field label="players.avatar"><Input type="url" /></Field>
-        <Choice label="val.role" options={roles.map((role) => ({ value: role, label: t(`val.role.${role}`) }))} />
-        <Choice label="val.secondaryRole" options={[{ value: "none", label: t("common.none") }, ...roles.map((role) => ({ value: role, label: t(`val.role.${role}`) }))]} />
-        <Choice label="players.status" options={[{ value: "active", label: t("status.active") }, { value: "substitute", label: t("status.substitute") }, { value: "trial", label: t("val.trial") }, { value: "inactive", label: t("status.inactive") }]} />
-        <Field label="val.joined"><Input type="date" /></Field>
-      </div>
-      <label className="flex items-center justify-between gap-3 border-y border-border py-3 text-sm">{t("val.igl")}<Switch checked={igl} onCheckedChange={setIgl} aria-label={t("val.igl")} /></label>
-      <Field label="val.responsibilities"><Input /></Field><Field label="players.description"><Textarea /></Field><Field label="val.adminNotes"><Textarea /></Field>
-    </DraftDialog>
-    <DraftDialog title={t("val.profilePreview")} open={profile} onOpenChange={setProfile}>
-      <div className="flex items-center gap-4"><div className="grid size-16 place-items-center rounded-md bg-surface"><UserRound className="size-7 text-muted-foreground" /></div><div><p className="font-display text-2xl font-semibold">—</p><p className="text-xs text-muted-foreground">VALORANT</p></div></div>
-      <Subviews items={[
-        { id: "overview", label: "players.tabOverview", content: <div className="grid gap-4 sm:grid-cols-2">{(["val.role", "val.secondaryRole", "players.status", "val.igl"] as const).map((key) => <div key={key}><p className="eyebrow">{t(key)}</p><p className="mt-2">—</p></div>)}</div> },
-        { id: "agents", label: "val.agents", content: <EmptyState text={t("val.noPool")} /> },
-        { id: "evaluations", label: "val.evaluations", content: <EmptyState text={t("val.noEvaluations")} /> },
-        { id: "notes", label: "val.notes", content: <EmptyState text={t("val.noRecords")} /> },
-        { id: "performance", label: "val.performance", content: <EmptyState text={t("val.noEvaluations")} /> },
-      ]} />
-    </DraftDialog>
+    {editing && <PlayerEditor key={editing === "new" ? "new" : editing.id} player={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+    {profile && <PlayerProfile player={players.find((p) => p.id === profile.id) ?? profile} onClose={() => setProfile(null)} />}
   </>;
 }
 
-export function EvaluationForm() {
+function PlayerEditor({ player, onClose }: { player: ValPlayer | null; onClose: () => void }) {
   const { t } = useI18n();
-  const [scores, setScores] = useState<Partial<Record<(typeof categories)[number], number>>>({});
-  return <>
-    <div className="grid gap-4 sm:grid-cols-2"><PlayerChoice /><Field label="eval.date"><Input type="date" /></Field><Choice label="val.context" options={(["individual", "training", "championship", "scrim", "review"] as const).map((context) => ({ value: context, label: t(`val.context.${context}`) }))} /><Field label="vis.coach"><Input disabled value="—" /></Field></div>
-    {categories.map((category) => <section key={category} className="border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-xl font-semibold">{t(`val.cat.${category}`)}</h3><div className="flex items-center gap-1" role="radiogroup" aria-label={t(`val.cat.${category}`)}>{[1, 2, 3, 4, 5].map((n) => <Button key={n} type="button" variant="ghost" size="icon" role="radio" aria-checked={scores[category] === n} aria-label={`${t(`val.cat.${category}`)} ${n}`} onClick={() => setScores((old) => ({ ...old, [category]: n }))}><Star className={cn("size-5", (scores[category] ?? 0) >= n ? "fill-primary text-primary" : "text-muted-foreground/40")} /></Button>)}<Button type="button" variant="ghost" size="sm" onClick={() => setScores((old) => ({ ...old, [category]: 0 }))}>{t("val.clearScore")}</Button></div></div><ul className="my-3 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">{t(`val.criteria.${category}`).split(";").map((criterion) => <li key={criterion}>{criterion}</li>)}</ul><Field label="eval.comments"><Textarea rows={2} /></Field></section>)}
-  </>;
+  const [values, setValues] = useState<ValInsert<"valorant_players">>({ nickname: player?.nickname ?? "", real_name: player?.real_name ?? "", avatar_url: player?.avatar_url ?? "", main_role: player?.main_role ?? "flex", secondary_role: player?.secondary_role ?? null, is_igl: player?.is_igl ?? false, roster_slot: player?.roster_slot ?? "starter", rank: player?.rank ?? "", region: player?.region ?? "", description: player?.description ?? "", status: player?.status ?? "active" });
+  const save = useSave("valorant_players", onClose);
+  return <DraftDialog title={t(player ? "common.edit" : "players.createTitle")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+    if (!values.nickname.trim()) return;
+    const clean = { ...values, nickname: values.nickname.trim(), avatar_url: values.avatar_url?.trim() || null };
+    save.mutate({ ...(player ? { id: player.id } : {}), values: clean });
+  }}>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field label="players.nickname"><Input required maxLength={100} value={values.nickname} onChange={(e) => setValues({ ...values, nickname: e.target.value })} /></Field>
+      <Field label="players.realName"><Input value={values.real_name ?? ""} onChange={(e) => setValues({ ...values, real_name: e.target.value })} /></Field>
+      <Field label="players.avatar"><Input type="url" value={values.avatar_url ?? ""} onChange={(e) => setValues({ ...values, avatar_url: e.target.value })} /></Field>
+      <Choice label="val.role" value={values.main_role ?? "flex"} onChange={(v) => { const r = roles.find((x) => x === v); if (r) setValues({ ...values, main_role: r }); }} options={roles.map((r) => ({ value: r, label: t(`val.role.${r}`) }))} />
+      <Choice label="val.secondaryRole" value={values.secondary_role ?? "none"} onChange={(v) => setValues({ ...values, secondary_role: roles.find((r) => r === v) ?? null })} options={[{ value: "none", label: t("common.none") }, ...roles.map((r) => ({ value: r, label: t(`val.role.${r}`) }))]} />
+      <Choice label="players.status" value={values.status ?? "active"} onChange={(v) => { const status = (["active", "substitute", "trial", "inactive"] as const).find((s) => s === v); if (status) setValues({ ...values, status }); }} options={(["active", "substitute", "trial", "inactive"] as const).map((s) => ({ value: s, label: t(`status.${s}`) }))} />
+      <Choice label="val.roster" value={values.roster_slot ?? "starter"} onChange={(v) => setValues({ ...values, roster_slot: v === "reserve" ? "reserve" : "starter" })} options={[{ value: "starter", label: t("val.starter") }, { value: "reserve", label: t("val.reserves") }]} />
+      <Field label="val.rank"><Input value={values.rank ?? ""} onChange={(e) => setValues({ ...values, rank: e.target.value })} /></Field>
+      <Field label="players.region"><Input value={values.region ?? ""} onChange={(e) => setValues({ ...values, region: e.target.value })} /></Field>
+    </div>
+    <label className="flex items-center justify-between gap-3 border-y border-border py-3 text-sm">{t("val.igl")}<Switch checked={values.is_igl ?? false} onCheckedChange={(is_igl) => setValues({ ...values, is_igl })} /></label>
+    <Field label="players.description"><Textarea value={values.description ?? ""} onChange={(e) => setValues({ ...values, description: e.target.value })} /></Field>
+  </DraftDialog>;
+}
+
+function PlayerProfile({ player, onClose }: { player: ValPlayer; onClose: () => void }) {
+  const { t } = useI18n();
+  const { data: pools } = useAgentPool();
+  const { data: evals } = useEvaluations();
+  const { data: notes } = useNotes();
+  const ownEvals = evals.filter((e) => e.player_id === player.id);
+  return <DraftDialog title={player.nickname} open onOpenChange={(o) => { if (!o) onClose(); }}><Subviews items={[
+    { id: "overview", label: "players.tabOverview", content: <div className="space-y-3"><p>{player.real_name}</p><p>{t(`val.role.${player.main_role}`)} · {player.rank ?? "—"} · {t(`status.${player.status}`)}</p>{player.is_igl && <Badge variant="soft">IGL</Badge>}<p className="whitespace-pre-wrap break-words">{player.description}</p></div> },
+    { id: "agents", label: "val.agents", content: <div className="divide-y divide-border">{pools.filter((p) => p.player_id === player.id).map((p) => <p key={p.id} className="py-3">{p.agent_name} · {p.rating}/5<br /><span className="text-sm text-muted-foreground whitespace-pre-wrap">{p.comment}</span></p>)}</div> },
+    { id: "evaluations", label: "val.evaluations", content: <EvaluationList evaluations={ownEvals} /> },
+    { id: "notes", label: "val.notes", content: <div className="divide-y divide-border">{notes.filter((n) => n.player_id === player.id).map((n) => <div key={n.id} className="py-3"><p className="font-semibold">{n.title}</p><p className="whitespace-pre-wrap break-words text-sm">{n.content}</p></div>)}</div> },
+  ]} /></DraftDialog>;
+}
+
+export function EvaluationList({ evaluations, onSelect }: { evaluations: ValEvaluation[]; onSelect?: (e: ValEvaluation) => void }) {
+  const { t, locale } = useI18n();
+  const { data: players } = usePlayers();
+  if (!evaluations.length) return <EmptyState text={t("val.noEvaluations")} />;
+  return <div className="divide-y divide-border">{evaluations.map((e) => <div key={e.id} className="flex flex-wrap items-center gap-3 py-3"><div className="min-w-0 flex-1"><p className="break-words font-medium">{players.find((p) => p.id === e.player_id)?.nickname ?? "—"}</p><p className="text-xs text-muted-foreground">{new Date(e.evaluated_at).toLocaleDateString(locale)} · {e.coach_name ?? "—"}</p></div><Badge variant="soft">{e.overall ?? "—"}/5</Badge>{onSelect && <Button variant="outline" size="sm" onClick={() => onSelect(e)}>{t("common.edit")}</Button>}</div>)}</div>;
+}
+
+function EvaluationEditor({ evaluation, onClose }: { evaluation: ValEvaluation | null; onClose: () => void }) {
+  const { t } = useI18n();
+  const { data: member } = useSuspenseQuery(memberQueryOptions);
+  const [playerId, setPlayerId] = useState(evaluation?.player_id ?? "");
+  const [date, setDate] = useState(evaluation ? localDateInput(new Date(evaluation.evaluated_at)) : localDateInput(new Date()));
+  const [scores, setScores] = useState<Record<string, number>>(evaluation ? numericScores(evaluation.scores) : {});
+  const [comments, setComments] = useState<Record<string, string>>(evaluation ? textComments(evaluation.comments) : {});
+  const save = useSave("valorant_evaluations", onClose);
+  return <DraftDialog title={t(evaluation ? "common.edit" : "eval.new")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+    if (!playerId) { toast.error(t("val.selectPlayer")); return; }
+    const overall = average(scores);
+    if (overall === null) { toast.error(t("eval.needScore")); return; }
+    save.mutate({ ...(evaluation ? { id: evaluation.id } : {}), values: { player_id: playerId, evaluated_at: new Date(`${date}T12:00:00`).toISOString(), scores, comments, overall, coach_name: evaluation?.coach_name ?? member?.profile?.display_name ?? member?.email ?? "" } });
+  }}>
+    <div className="grid gap-4 sm:grid-cols-2"><PlayerChoice value={playerId} onChange={setPlayerId} /><Field label="eval.date"><Input required type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field></div>
+    {categories.map((category) => <section key={category} className="border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-xl font-semibold">{t(`val.cat.${category}`)}</h3><div className="flex items-center gap-1" role="radiogroup" aria-label={t(`val.cat.${category}`)}>{[1, 2, 3, 4, 5].map((n) => <Button key={n} type="button" variant="ghost" size="icon" role="radio" aria-checked={scores[category] === n} aria-label={`${t(`val.cat.${category}`)} ${n}`} onClick={() => setScores({ ...scores, [category]: n })}><Star className={cn("size-5", (scores[category] ?? 0) >= n ? "fill-primary text-primary" : "text-muted-foreground/40")} /></Button>)}<Button type="button" variant="ghost" size="sm" onClick={() => setScores((old) => { const next = { ...old }; delete next[category]; return next; })}>{t("val.clearScore")}</Button></div></div><ul className="my-3 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">{t(`val.criteria.${category}`).split(";").map((c) => <li key={c}>{c}</li>)}</ul><Field label="eval.comments"><Textarea rows={2} value={comments[category] ?? ""} onChange={(e) => setComments({ ...comments, [category]: e.target.value })} /></Field></section>)}
+    <p className="font-semibold">{t("eval.overall")}: {average(scores) ?? "—"}/5</p>
+  </DraftDialog>;
 }
 
 export function EvaluationScreen() {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  return <><AddButton label="eval.new" onClick={() => setOpen(true)} /><div className="mt-5"><Subviews items={[
-    { id: "evaluations", label: "val.evaluations", content: <EmptyState text={t("val.noEvaluations")} /> },
-    { id: "performance", label: "val.performance", content: <><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{categories.map((category) => <StatCard key={category} label={t(`val.cat.${category}`)} value="—" />)}</div><Band title="eval.evolution"><EmptyState text={t("val.noEvaluations")} /></Band></> },
-    { id: "reports", label: "val.reports", content: <EmptyState text={t("val.noRecords")} /> },
-  ]} /></div><DraftDialog title={t("eval.new")} open={open} onOpenChange={setOpen}><EvaluationForm /></DraftDialog></>;
+  const { data: evaluations } = useEvaluations();
+  const [editing, setEditing] = useState<ValEvaluation | "new" | null>(null);
+  return <><AddButton label="eval.new" onClick={() => setEditing("new")} /><div className="mt-5"><Subviews items={[
+    { id: "evaluations", label: "val.evaluations", content: <EvaluationList evaluations={evaluations} onSelect={setEditing} /> },
+    { id: "performance", label: "val.performance", content: <><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{categories.map((c) => { const values = evaluations.map((e) => numericScores(e.scores)[c]).filter((v): v is number => typeof v === "number"); return <StatCard key={c} label={t(`val.cat.${c}`)} value={values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2) : "—"} />; })}</div><Band title="eval.evolution"><EvaluationList evaluations={evaluations} onSelect={setEditing} /></Band></> },
+    { id: "reports", label: "val.reports", content: <EvaluationList evaluations={evaluations} onSelect={setEditing} /> },
+  ]} /></div>{editing && <EvaluationEditor key={editing === "new" ? "new" : editing.id} evaluation={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}</>;
 }
 
 export function OverviewScreen({ onPlayers }: { onPlayers: () => void }) {
-  const { t } = useI18n();
-  return <><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><StatCard label={t("overview.kpiActive")} value="—" accent /><StatCard label={t("val.reserves")} value="—" /><StatCard label={t("overview.kpiAverage")} value="—" /><StatCard label={t("overview.kpiEvents")} value="—" /></div><div className="mt-6"><Band title="val.roster" action={<Button variant="outline" size="sm" onClick={onPlayers}><Crosshair />{t("nav.players")}</Button>}><Roster /></Band><div className="grid gap-6 lg:grid-cols-2"><Band title="overview.upcoming"><EmptyState text={t("val.noRecords")} /></Band><Band title="overview.recentEvals"><EmptyState text={t("val.noEvaluations")} /></Band><Band title="overview.teamEvolution"><EmptyState text={t("val.noEvaluations")} /></Band><Band title="val.recentActivity"><EmptyState text={t("val.noRecords")} /></Band></div></div></>;
+  const { t, locale } = useI18n();
+  const { data: players } = usePlayers();
+  const { data: evals } = useEvaluations();
+  const { data: events } = useEvents();
+  const latest = new Map<string, number>();
+  for (const e of evals) if (e.overall !== null && !latest.has(e.player_id)) latest.set(e.player_id, e.overall);
+  const teamAverage = latest.size ? ([...latest.values()].reduce((a, b) => a + b, 0) / latest.size).toFixed(2) : "—";
+  const upcoming = events.filter((e) => new Date(e.starts_at).getTime() >= Date.now());
+  return <><div className="grid grid-cols-2 gap-3 lg:grid-cols-4"><StatCard label={t("overview.kpiActive")} value={players.filter((p) => p.status === "active").length} accent /><StatCard label={t("val.reserves")} value={players.filter((p) => p.roster_slot === "reserve").length} /><StatCard label={t("overview.kpiAverage")} value={teamAverage} /><StatCard label={t("overview.kpiEvents")} value={upcoming.length} /></div><Band title="val.roster" action={<Button variant="outline" size="sm" onClick={onPlayers}>{t("nav.players")}</Button>}><Roster /></Band><div className="grid gap-6 lg:grid-cols-2"><Band title="overview.upcoming">{upcoming.length ? upcoming.slice(0, 5).map((e) => <div key={e.id} className="border-b border-border py-3"><p className="break-words font-medium">{e.title}</p><p className="text-xs text-muted-foreground">{new Date(e.starts_at).toLocaleString(locale)}</p></div>) : <EmptyState text={t("val.noRecords")} />}</Band><Band title="overview.recentEvals"><EvaluationList evaluations={evals.slice(0, 5)} /></Band></div></>;
 }

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Database, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -11,11 +11,6 @@ export const sections = ["overview", "players", "operations", "analysis", "visib
 export type ValorantSection = (typeof sections)[number];
 export const roles = ["duelist", "initiator", "controller", "sentinel", "flex"] as const;
 export const categories = ["mechanics", "sense", "communication", "utility", "consistency", "competitiveness"] as const;
-
-export function ConnectionStatus() {
-  const { t } = useI18n();
-  return <div role="status" className="mb-6 flex items-center gap-2 border-l-2 border-primary bg-surface px-3 py-2 text-xs text-muted-foreground"><Database className="size-4 shrink-0 text-primary" />{t("val.pending")}</div>;
-}
 
 export function DraftDialog({ title, open, onOpenChange, children, onSave, saving = false, onDelete }: { title: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode; onSave?: () => void; saving?: boolean; onDelete?: () => void }) {
   const { t } = useI18n();
@@ -50,7 +45,7 @@ export function Choice({ label, options, value, onChange, disabled = false }: { 
 export function PlayerChoice({ value, onChange, allowNone = false }: { value?: string; onChange?: (value: string) => void; allowNone?: boolean }) {
   const { t } = useI18n();
   const { data = [] } = usePlayers();
-  return <Choice label="val.selectPlayer" value={value ?? (allowNone ? "none" : "")} onChange={onChange} disabled={!onChange} options={[...(allowNone ? [{ value: "none", label: t("common.none") }] : []), ...data.map((p) => ({ value: p.id, label: p.nickname }))]} />;
+  return <Choice label="val.selectPlayer" value={value ?? (allowNone ? "none" : "")} {...(onChange ? { onChange } : {})} disabled={!onChange} options={[...(allowNone ? [{ value: "none", label: t("common.none") }] : []), ...data.map((p) => ({ value: p.id, label: p.nickname }))]} />;
 }
 
 export function Subviews({ items }: { items: readonly { id: string; label: TranslationKey; content: ReactNode }[] }) {

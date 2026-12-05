@@ -6,9 +6,9 @@
 ## Expansão — VALORANT
 - [x] Registrar escolha do projeto externo cwqvvdlmibzzotucvjqt como banco oficial desejado para Preview e Vercel
 - [x] Auditar conexão local, estrutura acessível do Lovable Cloud e configuração incorporada ao código público da Vercel, somente por leitura
-- [ ] Confirmar tabelas, relações, políticas e dados de LoL no projeto externo antes da integração de dados (bloqueado: sem acesso ao projeto externo; aguardando estrutura e contagens enviadas pelo usuário)
+- [x] Banco externo dispensado: usuário escolheu manter o banco oficial no Lovable Cloud
 - [x] Preparar telas isoladas de VALORANT, com formulários e estados vazios, sem persistência ou mudanças no banco/login (autorizado em 02/12/2026)
-- [ ] Concluir auditoria comparativa de autenticação e dados após receber a estrutura do projeto externo
+- [x] Auditoria externa dispensada pela escolha do Lovable Cloud
 - [ ] Separar equipes e permissões por modalidade, com administrador global explicitamente autorizado
 - [ ] Implementar seleção de modalidade sem substituir o ambiente de LoL
 - [ ] Implementar elenco, IGL, agentes, avaliações, históricos, observações, treinamentos e calendário de VALORANT
@@ -67,4 +67,7 @@
 - [x] Internacionalização, responsividade, otimização e revisão estática de segurança
 - [x] Compilação automática sem erros; testes e preview não executados por preferência do usuário
 
-- VALORANT: conectar as telas às tabelas valorant_* (banco criado no Lovable Cloud).
+## Conexão das telas — VALORANT
+- [ ] Salvar e consultar jogadores, avaliações, Agent Pool, agenda e observações nas tabelas valorant_*
+- [ ] Atualizar estados vazios e Visibility Control sem alterar dados de LoL
+- [ ] Preservar a mesma conexão do Lovable Cloud para Preview e Vercel

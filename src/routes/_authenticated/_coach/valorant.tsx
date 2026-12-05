@@ -1,17 +1,32 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useQueryErrorResetBoundary } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n";
+import { valorantQueryOptions } from "@/components/valorant/data";
+import { memberQueryOptions } from "@/lib/member";
 import { ValorantWorkspace } from "@/components/valorant/ValorantWorkspace";
 import { sections, type ValorantSection } from "@/components/valorant/shared";
 
-// Screen preparation only: no competitive queries or mutations until the
-// external database and modality-specific authorization have been audited.
 export const Route = createFileRoute("/_authenticated/_coach/valorant")({
   validateSearch: (search: Record<string, unknown>): { section: ValorantSection } => {
     const section = search["section"];
     return { section: sections.find((value) => value === section) ?? "overview" };
   },
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(valorantQueryOptions("valorant_players")),
+      context.queryClient.ensureQueryData(valorantQueryOptions("valorant_evaluations")),
+      context.queryClient.ensureQueryData(valorantQueryOptions("valorant_agent_pool")),
+      context.queryClient.ensureQueryData(valorantQueryOptions("valorant_events")),
+      context.queryClient.ensureQueryData(valorantQueryOptions("valorant_coach_notes")),
+      context.queryClient.ensureQueryData(memberQueryOptions),
+    ]);
+  },
+  errorComponent: ValorantError,
+  notFoundComponent: ValorantNotFound,
   head: () => ({ meta: [
     { title: "VALORANT — ZILENCE" },
-    { name: "description", content: "Preparação do ambiente VALORANT da ZILENCE: elenco, agentes, avaliações e calendário competitivo." },
+    { name: "description", content: "Gestão de VALORANT da ZILENCE: elenco, agentes, avaliações e calendário competitivo." },
     { property: "og:title", content: "VALORANT — ZILENCE" },
     { property: "og:description", content: "Ambiente competitivo VALORANT da ZILENCE, separado de League of Legends." },
     { property: "og:type", content: "website" },
@@ -25,4 +40,14 @@ function ValorantRoute() {
   const { section } = Route.useSearch();
   const navigate = Route.useNavigate();
   return <ValorantWorkspace section={section} onSectionChange={(next) => { void navigate({ search: { section: next } }); }} />;
+}
+function ValorantError({ reset }: { reset: () => void }) {
+  const { t } = useI18n();
+  const router = useRouter();
+  const queryError = useQueryErrorResetBoundary();
+  return <div role="alert" className="space-y-4"><p>{t("common.error")}</p><Button onClick={() => { queryError.reset(); void router.invalidate().then(reset); }}>{t("val.retry")}</Button></div>;
+}
+function ValorantNotFound() {
+  const { t } = useI18n();
+  return <p>{t("val.noRecords")}</p>;
 }
