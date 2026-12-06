@@ -10,9 +10,9 @@
 - [x] Preparar telas isoladas de VALORANT, com formulários e estados vazios, sem persistência ou mudanças no banco/login (autorizado em 02/12/2026)
 - [x] Auditoria externa dispensada pela escolha do Lovable Cloud
 - [ ] Separar equipes e permissões por modalidade, com administrador global explicitamente autorizado
-- [ ] Implementar seleção de modalidade sem substituir o ambiente de LoL
-- [ ] Implementar elenco, IGL, agentes, avaliações, históricos, observações, treinamentos e calendário de VALORANT
-- [ ] Preservar dados de LoL, identidade visual e idiomas existentes
+- [x] Implementar seleção de modalidade sem substituir o ambiente de LoL
+- [x] Implementar elenco, IGL, agentes, avaliações, históricos, observações, treinamentos e calendário de VALORANT
+- [x] Preservar dados de LoL, identidade visual e idiomas existentes
 
 ## Correção — Login Google no preview e na Vercel
 - [x] Usar o endereço hospedado de autenticação, mantendo o retorno no site de origem
@@ -68,6 +68,6 @@
 - [x] Compilação automática sem erros; testes e preview não executados por preferência do usuário
 
 ## Conexão das telas — VALORANT
-- [ ] Salvar e consultar jogadores, avaliações, Agent Pool, agenda e observações nas tabelas valorant_*
-- [ ] Atualizar estados vazios e Visibility Control sem alterar dados de LoL
-- [ ] Preservar a mesma conexão do Lovable Cloud para Preview e Vercel
+- [x] Salvar e consultar jogadores, avaliações, Agent Pool, agenda e observações nas tabelas valorant_*
+- [x] Atualizar estados vazios e Visibility Control sem alterar dados de LoL
+- [x] Preservar a mesma conexão do Lovable Cloud para Preview e Vercel

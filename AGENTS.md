@@ -41,3 +41,5 @@ use the editor.
 - Few main areas: coach routes under `src/routes/_authenticated/_coach/`, player routes under `_player/`, each gated by a role check in its pathless layout. Sub-features go in tabs, dialogs and sheets, not new routes. Why: the spec forbids one page per feature.
 - VALORANT data lives in Lovable Cloud in separate `valorant_*` tables (players, evaluations, agent pool, events, coach notes), never in LoL tables; coach writes, players read own/shared rows via `my_valorant_player_id()`. Why: one official database shared by Preview and Vercel, with LoL kept intact.
 - VALORANT agent metadata is a bundled public catalog with real icons in public/assets/valorant; do not use internal asset pointers for these images. Why: the same static images must work on independent Vercel deployments.
+
+- VALORANT screens load typed RLS-protected queries through the coach route loader and refresh the `valorant` query namespace after mutations; sharing changes stay in Visibility Control and notes remain coach-only. Why: saved data must read back consistently without touching LoL queries or privileged credentials.

@@ -17,9 +17,9 @@ export function DraftDialog({ title, open, onOpenChange, children, onSave, savin
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto">
       <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription className="sr-only">{title}</DialogDescription></DialogHeader>
-      <form onSubmit={(event) => { event.preventDefault(); onSave?.(); }} className="space-y-5">
+      <form onSubmit={(event) => { event.preventDefault(); if (!saving) onSave?.(); }} className="space-y-5">
         {children}
-        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{t("common.save")}</Button>}</DialogFooter>
+        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{t("common.save")}</Button>}</DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;
