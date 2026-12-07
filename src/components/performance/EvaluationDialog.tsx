@@ -1,3 +1,4 @@
+import { StarLegend } from "@/components/common/StarLegend";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -58,6 +59,7 @@ export function EvaluationDialog({ player, open, onOpenChange }: { player: Playe
             <span className="mr-6 text-primary tabular">{formatRating(overall)}</span>
           </DialogTitle>
         </DialogHeader>
+        <StarLegend />
         <Tabs defaultValue="macro">
           <TabsList className="flex h-auto w-full flex-wrap">
             {CATEGORY_KEYS.map((c) => (

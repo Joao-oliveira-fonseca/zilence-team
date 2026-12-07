@@ -1,3 +1,4 @@
+import { StarLegend } from "@/components/common/StarLegend";
 import { useState } from "react";
 import { Star, UserRound } from "lucide-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -103,6 +104,7 @@ function EvaluationEditor({ evaluation, onClose }: { evaluation: ValEvaluation |
     save.mutate({ ...(evaluation ? { id: evaluation.id } : {}), values: { player_id: playerId, evaluated_at: new Date(`${date}T12:00:00`).toISOString(), scores, comments, overall, coach_name: evaluation?.coach_name ?? member?.profile?.display_name ?? member?.email ?? "" } });
   }}>
     <div className="grid gap-4 sm:grid-cols-2"><PlayerChoice value={playerId} onChange={setPlayerId} /><Field label="eval.date"><Input required type="date" value={date} onChange={(e) => setDate(e.target.value)} /></Field></div>
+    <StarLegend />
     {categories.map((category) => <section key={category} className="border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-display text-xl font-semibold">{t(`val.cat.${category}`)}</h3><div className="flex items-center gap-1" role="radiogroup" aria-label={t(`val.cat.${category}`)}>{[1, 2, 3, 4, 5].map((n) => <Button key={n} type="button" variant="ghost" size="icon" role="radio" aria-checked={scores[category] === n} aria-label={`${t(`val.cat.${category}`)} ${n}`} onClick={() => setScores({ ...scores, [category]: n })}><Star className={cn("size-5", (scores[category] ?? 0) >= n ? "fill-primary text-primary" : "text-muted-foreground/40")} /></Button>)}<Button type="button" variant="ghost" size="sm" onClick={() => setScores((old) => { const next = { ...old }; delete next[category]; return next; })}>{t("val.clearScore")}</Button></div></div><ul className="my-3 grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">{t(`val.criteria.${category}`).split(";").map((c) => <li key={c}>{c}</li>)}</ul><Field label="eval.comments"><Textarea rows={2} value={comments[category] ?? ""} onChange={(e) => setComments({ ...comments, [category]: e.target.value })} /></Field></section>)}
     <p className="font-semibold">{t("eval.overall")}: {average(scores) ?? "—"}/5</p>
   </DraftDialog>;

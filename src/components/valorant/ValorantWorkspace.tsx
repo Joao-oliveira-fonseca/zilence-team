@@ -4,6 +4,7 @@ import { AgentScreens } from "./AgentScreens";
 import { EvaluationScreen, OverviewScreen, PlayersScreen } from "./PlayerScreens";
 import { OperationsScreens } from "./OperationsScreens";
 import { NotesScreen, TeamScreen, TeamSettings, VisibilityScreen } from "./TeamScreens";
+import { TacticalBoard } from "@/components/tactics/TacticalBoard";
 import { Subviews, type ValorantSection } from "./shared";
 
 export function ValorantWorkspace({ section, onSectionChange }: { section: ValorantSection; onSectionChange: (section: ValorantSection) => void }) {
@@ -17,6 +18,7 @@ export function ValorantWorkspace({ section, onSectionChange }: { section: Valor
       { id: "evaluations", label: "val.evaluations", content: <EvaluationScreen /> },
       { id: "agents", label: "val.agents", content: <AgentScreens /> },
       { id: "notes", label: "val.notes", content: <NotesScreen /> },
+      { id: "board", label: "board.title", content: <TacticalBoard game="valorant" /> },
     ]} />}
     {section === "visibility" && <VisibilityScreen />}
     {section === "team" && <TeamScreen />}
