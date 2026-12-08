@@ -43,3 +43,4 @@ use the editor.
 - VALORANT agent metadata is a bundled public catalog with real icons in public/assets/valorant; do not use internal asset pointers for these images. Why: the same static images must work on independent Vercel deployments.
 
 - VALORANT screens load typed RLS-protected queries through the coach route loader and refresh the `valorant` query namespace after mutations; sharing changes stay in Visibility Control and notes remain coach-only. Why: saved data must read back consistently without touching LoL queries or privileged credentials.
+- Tactical board map images (LoL Data Dragon, VALORANT minimaps) are static files in public/assets/maps. Why: same reason as agent icons — must work on Vercel deployments.

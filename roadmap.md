@@ -71,3 +71,8 @@
 - [x] Salvar e consultar jogadores, avaliações, Agent Pool, agenda e observações nas tabelas valorant_*
 - [x] Atualizar estados vazios e Visibility Control sem alterar dados de LoL
 - [x] Preservar a mesma conexão do Lovable Cloud para Preview e Vercel
+- [x] Mapas reais no quadro tático (LoL e VALORANT) + elementos por mapa
+- [ ] Quadros táticos mais detalhados (estilo Valoplant)
+- [ ] Área de composições (LoL e VALORANT)
+- [ ] Draft estilo LoL Draft
+- [ ] Excluir/recusar contas na área VALORANT
