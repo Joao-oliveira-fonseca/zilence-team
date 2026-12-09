@@ -7,6 +7,8 @@ import { DraftAnalysisPanel } from "@/components/analysis/DraftAnalysisPanel";
 import { DraftHistoryPanel } from "@/components/analysis/DraftHistoryPanel";
 import { coachNotesQueryOptions, draftAnalysesQueryOptions, playersQueryOptions, scrimGamesQueryOptions, scrimSessionsQueryOptions, vodReviewsQueryOptions, vodTimestampsQueryOptions } from "@/lib/queries";
 import { useI18n } from "@/i18n";
+import { Compositions } from "@/components/tactics/Compositions";
+import { compositionsQueryOptions } from "@/lib/compositions";
 import { TacticalBoard } from "@/components/tactics/TacticalBoard";
 
 export const Route = createFileRoute("/_authenticated/_coach/analysis")({
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/_coach/analysis")({
   }),
   loader: ({ context }) => Promise.all([
     context.queryClient.ensureQueryData(playersQueryOptions),
+    context.queryClient.ensureQueryData(compositionsQueryOptions("lol")),
     context.queryClient.ensureQueryData(coachNotesQueryOptions),
     context.queryClient.ensureQueryData(vodReviewsQueryOptions),
     context.queryClient.ensureQueryData(vodTimestampsQueryOptions),
@@ -43,12 +46,14 @@ function AnalysisPage() {
           <TabsTrigger value="vods">{t("analysis.vodReview")}</TabsTrigger>
           <TabsTrigger value="drafts">{t("analysis.draftAnalysis")}</TabsTrigger>
           <TabsTrigger value="history">{t("analysis.draftHistory")}</TabsTrigger>
+          <TabsTrigger value="comps">{t("comp.title")}</TabsTrigger>
           <TabsTrigger value="board">{t("board.title")}</TabsTrigger>
         </TabsList>
         <TabsContent value="notes" className="mt-5"><CoachNotesPanel /></TabsContent>
         <TabsContent value="vods" className="mt-5"><VodReviewsPanel canEdit /></TabsContent>
         <TabsContent value="drafts" className="mt-5"><DraftAnalysisPanel canEdit /></TabsContent>
         <TabsContent value="history" className="mt-5"><DraftHistoryPanel /></TabsContent>
+        <TabsContent value="comps" className="mt-5"><Compositions game="lol" /></TabsContent>
         <TabsContent value="board" className="mt-5"><TacticalBoard game="lol" /></TabsContent>
       </Tabs>
     </div>

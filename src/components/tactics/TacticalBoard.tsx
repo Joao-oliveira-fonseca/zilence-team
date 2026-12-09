@@ -1,15 +1,16 @@
 import { useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { Eraser, Hand, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowUpRight, Eraser, Hand, Pencil, RotateCcw, Trash2, Type } from "lucide-react";
+import agents from "@/components/valorant/agents.json";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import type { TranslationKey } from "@/i18n/pt";
 import { cn } from "@/lib/utils";
 
 type Pt = { x: number; y: number };
-type Kind = "ally" | "enemy" | "ward" | "control" | "zone" | "dragon" | "baron" | "herald" | "smoke" | "molly" | "flash" | "wall" | "spike";
-type Token = { id: string; kind: Kind; label: string; x: number; y: number };
-type Stroke = { id: string; color: string; points: Pt[] };
-type Tool = "move" | "draw" | "erase";
+type Kind = "ally" | "enemy" | "ward" | "control" | "zone" | "dragon" | "baron" | "herald" | "smoke" | "molly" | "flash" | "wall" | "spike" | "agent" | "text";
+type Token = { id: string; kind: Kind; label: string; x: number; y: number; image?: string; side?: "ally" | "enemy" };
+type Stroke = { id: string; color: string; points: Pt[]; arrow?: boolean };
+type Tool = "move" | "draw" | "arrow" | "erase";
 type MapDef = { id: string; name: string; image: string; info: string };
 
 const LOL_MAPS: MapDef[] = [
@@ -38,6 +39,8 @@ function TokenShape({ tk }: { tk: Token }) {
     case "molly": return <circle r="34" fill="#F97316" fillOpacity="0.45" stroke="#F97316" strokeWidth="3" />;
     case "flash": return <path d="M0 -26 L7 -7 L26 0 L7 7 L0 26 L-7 7 L-26 0 L-7 -7 Z" fill="#FDE68A" stroke="#000" strokeWidth="2" />;
     case "wall": return <rect x="-80" y="-7" width="160" height="14" rx="7" fill="#22D3EE" fillOpacity="0.7" stroke="#000" strokeWidth="2" />;
+    case "agent": return <><circle r="30" fill={tk.side === "enemy" ? "#EF4444" : "#3B82F6"} /><image href={tk.image} x="-26" y="-26" width="52" height="52" style={{ clipPath: "circle(50%)" }} /></>;
+    case "text": return <text textAnchor="middle" fill="#fff" stroke="#000" strokeWidth="5" paintOrder="stroke" fontSize="30" fontWeight="700">{tk.label}</text>;
     case "spike": return <><rect x="-16" y="-16" width="32" height="32" rx="4" fill="#FF781F" stroke="#000" strokeWidth="2" transform="rotate(45)" /><circle r="5" fill="#000" /></>;
     default: return <><circle r="30" fill="#7C3AED" stroke="#000" strokeWidth="3" /><text y="7" textAnchor="middle" fill="#fff" fontSize="18" fontWeight="700" pointerEvents="none">{tk.label}</text></>;
   }
@@ -70,19 +73,22 @@ export function TacticalBoard({ game }: { game: "lol" | "valorant" }) {
     const label = kind === "ally" || kind === "enemy" ? String(tokens.filter((x) => x.kind === kind).length + 1) : labels[kind] ?? "";
     setTokens((ts) => [...ts, { id: uid(), kind, label, x: 420 + (n % 6) * 30, y: 480 + Math.floor(n / 6) * 30 }]);
   };
+  const [side, setSide] = useState<"ally" | "enemy">("ally");
+  const addAgent = (id: string) => { const a = agents.find((x) => x.id === id); if (!a) return; snapshot(); setTokens((ts) => [...ts, { id: uid(), kind: "agent", label: a.name, image: a.image, side, x: 500, y: 500 }]); };
+  const addText = () => { const txt = prompt(t("board.textPrompt")); if (!txt?.trim()) return; snapshot(); setTokens((ts) => [...ts, { id: uid(), kind: "text", label: txt.trim().slice(0, 40), x: 500, y: 500 }]); };
   const onBoardDown = (e: RPointerEvent<SVGSVGElement>) => {
-    if (tool !== "draw") return;
+    if (tool !== "draw" && tool !== "arrow") return;
     snapshot();
     const id = uid();
     drawing.current = id;
     e.currentTarget.setPointerCapture(e.pointerId);
-    setStrokes((s) => [...s, { id, color, points: [toPt(e)] }]);
+    setStrokes((s) => [...s, { id, color, points: [toPt(e)], ...(tool === "arrow" ? { arrow: true } : {}) }]);
   };
   const onMove = (e: RPointerEvent<SVGSVGElement>) => {
     const p = toPt(e);
     const d = drag.current, w = drawing.current;
     if (d) setTokens((ts) => ts.map((tk) => tk.id === d ? { ...tk, ...p } : tk));
-    else if (w) setStrokes((s) => s.map((st) => st.id === w ? { ...st, points: [...st.points, p] } : st));
+    else if (w) setStrokes((s) => s.map((st) => st.id === w ? { ...st, points: st.arrow ? [st.points[0] ?? p, p] : [...st.points, p] } : st));
   };
   const onUp = () => { drag.current = null; drawing.current = null; };
   const onTokenDown = (e: RPointerEvent, tk: Token) => {
@@ -98,10 +104,11 @@ export function TacticalBoard({ game }: { game: "lol" | "valorant" }) {
 
   return <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
     <div className="min-w-0 overflow-hidden rounded-md border border-border bg-black">
-      <svg ref={svgRef} viewBox="0 0 1000 1000" className={cn("block aspect-square w-full touch-none select-none", tool === "draw" && "cursor-crosshair")} onPointerDown={onBoardDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} role="img" aria-label={`${t("board.title")} — ${current?.name ?? ""}`}>
+      <svg ref={svgRef} viewBox="0 0 1000 1000" className={cn("block aspect-square w-full touch-none select-none", (tool === "draw" || tool === "arrow") && "cursor-crosshair")} onPointerDown={onBoardDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} role="img" aria-label={`${t("board.title")} — ${current?.name ?? ""}`}>
+        <defs>{COLORS.map((c) => <marker key={c} id={`ah-${c.slice(1)}`} viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill={c} /></marker>)}</defs>
         <rect width="1000" height="1000" fill="#000" />
         {current && <image href={current.image} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" />}
-        {strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={s.color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" onPointerDown={(e) => { if (tool === "erase") { e.stopPropagation(); snapshot(); setStrokes((all) => all.filter((x) => x.id !== s.id)); } }} className={tool === "erase" ? "cursor-pointer" : ""} />)}
+        {strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={s.color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" {...(s.arrow ? { markerEnd: `url(#ah-${s.color.slice(1)})` } : {})} onPointerDown={(e) => { if (tool === "erase") { e.stopPropagation(); snapshot(); setStrokes((all) => all.filter((x) => x.id !== s.id)); } }} className={tool === "erase" ? "cursor-pointer" : ""} />)}
         {tokens.map((tk) => <g key={tk.id} transform={`translate(${tk.x} ${tk.y})`} onPointerDown={(e) => onTokenDown(e, tk)} className={tool === "draw" ? "" : "cursor-grab"}><TokenShape tk={tk} /></g>)}
       </svg>
     </div>
@@ -110,14 +117,16 @@ export function TacticalBoard({ game }: { game: "lol" | "valorant" }) {
         <select className="w-full rounded-md border border-border bg-background px-3 py-2" value={current?.id ?? ""} onChange={(e) => { setMapId(e.target.value); setTokens([]); setStrokes([]); setHistory([]); }}>{maps.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
         {current && <span className="mt-1 block text-xs text-muted-foreground">{current.info}</span>}</label>
       <div><p className="eyebrow mb-2">{t("board.tools")}</p><div className="flex gap-2">
-        {([["move", Hand, "board.move"], ["draw", Pencil, "board.draw"], ["erase", Eraser, "board.erase"]] as const).map(([id, Icon, key]) => <Button key={id} size="sm" variant={tool === id ? "default" : "outline"} onClick={() => setTool(id)} aria-label={t(key)} title={t(key)}><Icon className="size-4" /></Button>)}
+        {([["move", Hand, "board.move"], ["draw", Pencil, "board.draw"], ["arrow", ArrowUpRight, "board.arrow"], ["erase", Eraser, "board.erase"]] as const).map(([id, Icon, key]) => <Button key={id} size="sm" variant={tool === id ? "default" : "outline"} onClick={() => setTool(id)} aria-label={t(key)} title={t(key)}><Icon className="size-4" /></Button>)}
       </div>
       <div className="mt-2 flex gap-2">{COLORS.map((c) => <button key={c} type="button" aria-label={c} onClick={() => { setColor(c); setTool("draw"); }} className={cn("size-7 rounded-full border-2", color === c ? "border-primary" : "border-border")} style={{ background: c }} />)}</div></div>
       <div><p className="eyebrow mb-2">{t("board.add")}</p><div className="grid grid-cols-2 gap-2">
         <Button size="sm" variant="outline" onClick={() => addToken("ally")}>{t("board.ally")}</Button>
         <Button size="sm" variant="outline" onClick={() => addToken("enemy")}>{t("board.enemy")}</Button>
         {ELEMENTS[game].map((el) => <Button key={el.kind} size="sm" variant="outline" onClick={() => addToken(el.kind)}>{t(el.key)}</Button>)}
+        <Button size="sm" variant="outline" onClick={addText}><Type className="size-4" />{t("board.text")}</Button>
       </div></div>
+      {game === "valorant" && <div><p className="eyebrow mb-2">{t("board.agents")}</p><div className="mb-2 flex gap-2"><Button size="sm" variant={side === "ally" ? "default" : "outline"} onClick={() => setSide("ally")}>{t("board.ally")}</Button><Button size="sm" variant={side === "enemy" ? "default" : "outline"} onClick={() => setSide("enemy")}>{t("board.enemy")}</Button></div><div className="grid max-h-48 grid-cols-6 gap-1 overflow-y-auto">{agents.map((a) => <button key={a.id} type="button" title={a.name} aria-label={a.name} onClick={() => addAgent(a.id)} className="rounded border border-border p-0.5 hover:border-primary"><img src={a.image} alt="" className="aspect-square w-full" loading="lazy" /></button>)}</div></div>}
       <div className="flex gap-2"><Button size="sm" variant="outline" onClick={undo} disabled={!history.length}><RotateCcw className="size-4" />{t("board.undo")}</Button><Button size="sm" variant="ghost" onClick={clear}><Trash2 className="size-4" />{t("board.clear")}</Button></div>
       <p className="text-xs text-muted-foreground">{t("board.hint")}</p>
     </aside>

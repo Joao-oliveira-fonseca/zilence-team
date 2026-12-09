@@ -671,6 +671,43 @@ export type Database = {
         }
         Relationships: []
       }
+      team_compositions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          game: string
+          id: string
+          map: string | null
+          name: string
+          notes: string | null
+          picks: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          game: string
+          id?: string
+          map?: string | null
+          name: string
+          notes?: string | null
+          picks?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          game?: string
+          id?: string
+          map?: string | null
+          name?: string
+          notes?: string | null
+          picks?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       team_settings: {
         Row: {
           about: string | null

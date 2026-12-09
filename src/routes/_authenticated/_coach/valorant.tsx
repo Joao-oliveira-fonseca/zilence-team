@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import { valorantQueryOptions } from "@/components/valorant/data";
 import { memberQueryOptions } from "@/lib/member";
+import { compositionsQueryOptions } from "@/lib/compositions";
+import { auditLogQueryOptions, pendingAccountsQueryOptions, playersQueryOptions, profilesQueryOptions, userRolesQueryOptions } from "@/lib/queries";
 import { ValorantWorkspace } from "@/components/valorant/ValorantWorkspace";
 import { sections, type ValorantSection } from "@/components/valorant/shared";
 
@@ -20,6 +22,12 @@ export const Route = createFileRoute("/_authenticated/_coach/valorant")({
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_events")),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_coach_notes")),
       context.queryClient.ensureQueryData(memberQueryOptions),
+      context.queryClient.ensureQueryData(compositionsQueryOptions("valorant")),
+      context.queryClient.ensureQueryData(auditLogQueryOptions),
+      context.queryClient.ensureQueryData(pendingAccountsQueryOptions),
+      context.queryClient.ensureQueryData(playersQueryOptions),
+      context.queryClient.ensureQueryData(profilesQueryOptions),
+      context.queryClient.ensureQueryData(userRolesQueryOptions),
     ]);
   },
   errorComponent: ValorantError,

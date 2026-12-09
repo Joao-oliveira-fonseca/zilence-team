@@ -44,3 +44,4 @@ use the editor.
 
 - VALORANT screens load typed RLS-protected queries through the coach route loader and refresh the `valorant` query namespace after mutations; sharing changes stay in Visibility Control and notes remain coach-only. Why: saved data must read back consistently without touching LoL queries or privileged credentials.
 - Tactical board map images (LoL Data Dragon, VALORANT minimaps) are static files in public/assets/maps. Why: same reason as agent icons — must work on Vercel deployments.
+- Team compositions for both games live in one coach-only `team_compositions` table keyed by `game`; picks are a jsonb list of {slot,id,name}. Why: same shape for LoL and VALORANT, strategy stays private to coaches.

@@ -1,3 +1,5 @@
+import { TeamMembers } from "@/components/team/TeamMembers";
+import { TeamAuditLog } from "@/components/team/TeamAuditLog";
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -62,8 +64,8 @@ export function TeamScreen() {
   const { t } = useI18n();
   return <Subviews items={[
     { id: "identity", label: "team.identity", content: <TeamSettings /> },
-    { id: "members", label: "team.membersAndPermissions", content: <EmptyState text={t("val.memberAccess")} /> },
-    { id: "audit", label: "team.audit", content: <EmptyState text={t("val.noRecords")} /> },
+    { id: "members", label: "team.membersAndPermissions", content: <TeamMembers /> },
+    { id: "audit", label: "team.audit", content: <TeamAuditLog /> },
   ]} />;
 }
 
