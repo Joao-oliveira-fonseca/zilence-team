@@ -74,5 +74,5 @@
 - [x] Mapas reais no quadro tático (LoL e VALORANT) + elementos por mapa
 - [x] Quadros táticos mais detalhados (estilo Valoplant)
 - [x] Área de composições (LoL e VALORANT)
-- [ ] Draft estilo LoL Draft
+- [x] Simulador de draft estilo LoL Draft (bans/picks em ordem, tempo por turno)
 - [x] Excluir/recusar contas na área VALORANT
