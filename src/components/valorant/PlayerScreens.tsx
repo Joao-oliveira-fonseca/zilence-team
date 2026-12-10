@@ -1,7 +1,8 @@
 import { StarLegend } from "@/components/common/StarLegend";
 import { useState } from "react";
 import { Star, UserRound } from "lucide-react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { profilesQueryOptions, userRolesQueryOptions } from "@/lib/queries";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,8 +46,14 @@ export function PlayersScreen() {
 
 function PlayerEditor({ player, onClose }: { player: ValPlayer | null; onClose: () => void }) {
   const { t } = useI18n();
-  const [values, setValues] = useState<ValInsert<"valorant_players">>({ nickname: player?.nickname ?? "", real_name: player?.real_name ?? "", avatar_url: player?.avatar_url ?? "", main_role: player?.main_role ?? "flex", secondary_role: player?.secondary_role ?? null, is_igl: player?.is_igl ?? false, roster_slot: player?.roster_slot ?? "starter", rank: player?.rank ?? "", region: player?.region ?? "", description: player?.description ?? "", status: player?.status ?? "active" });
+  const [values, setValues] = useState<ValInsert<"valorant_players">>({ user_id: player?.user_id ?? null, nickname: player?.nickname ?? "", real_name: player?.real_name ?? "", avatar_url: player?.avatar_url ?? "", main_role: player?.main_role ?? "flex", secondary_role: player?.secondary_role ?? null, is_igl: player?.is_igl ?? false, roster_slot: player?.roster_slot ?? "starter", rank: player?.rank ?? "", region: player?.region ?? "", description: player?.description ?? "", status: player?.status ?? "active" });
   const save = useSave("valorant_players", onClose);
+  const profiles = useQuery(profilesQueryOptions);
+  const roleRows = useQuery(userRolesQueryOptions);
+  const { data: allPlayers } = usePlayers();
+  const playerIds = new Set((roleRows.data ?? []).filter((r) => r.role === "player").map((r) => r.user_id));
+  const taken = new Set(allPlayers.filter((p) => p.id !== player?.id && p.user_id).map((p) => p.user_id));
+  const accounts = (profiles.data ?? []).filter((p) => playerIds.has(p.id) && !taken.has(p.id));
   return <DraftDialog title={t(player ? "common.edit" : "players.createTitle")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
     if (!values.nickname.trim()) return;
     const clean = { ...values, nickname: values.nickname.trim(), avatar_url: values.avatar_url?.trim() || null };
@@ -62,6 +69,7 @@ function PlayerEditor({ player, onClose }: { player: ValPlayer | null; onClose: 
       <Choice label="val.roster" value={values.roster_slot ?? "starter"} onChange={(v) => setValues({ ...values, roster_slot: v === "reserve" ? "reserve" : "starter" })} options={[{ value: "starter", label: t("val.starter") }, { value: "reserve", label: t("val.reserves") }]} />
       <Field label="val.rank"><Input value={values.rank ?? ""} onChange={(e) => setValues({ ...values, rank: e.target.value })} /></Field>
       <Field label="players.region"><Input value={values.region ?? ""} onChange={(e) => setValues({ ...values, region: e.target.value })} /></Field>
+      <Choice label="val.linkedAccount" value={values.user_id ?? "none"} onChange={(v) => setValues({ ...values, user_id: v === "none" ? null : v })} options={[{ value: "none", label: t("common.none") }, ...accounts.map((a) => ({ value: a.id, label: a.display_name ?? a.email ?? a.id }))]} />
     </div>
     <label className="flex items-center justify-between gap-3 border-y border-border py-3 text-sm">{t("val.igl")}<Switch checked={values.is_igl ?? false} onCheckedChange={(is_igl) => setValues({ ...values, is_igl })} /></label>
     <Field label="players.description"><Textarea value={values.description ?? ""} onChange={(e) => setValues({ ...values, description: e.target.value })} /></Field>
