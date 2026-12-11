@@ -28,6 +28,7 @@ import { Route as AuthenticatedPlayerDashboardRouteImport } from './routes/_auth
 import { Route as AuthenticatedPlayerHubRouteImport } from './routes/_authenticated/_player/hub'
 import { Route as AuthenticatedPlayerPerformanceRouteImport } from './routes/_authenticated/_player/performance'
 import { Route as AuthenticatedPlayerProfileRouteImport } from './routes/_authenticated/_player/profile'
+import { Route as AuthenticatedPlayerValorantPlayerRouteImport } from './routes/_authenticated/_player/valorant-player'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -132,6 +133,12 @@ const AuthenticatedPlayerProfileRoute =
     path: '/profile',
     getParentRoute: () => AuthenticatedPlayerRouteRoute,
   } as any)
+const AuthenticatedPlayerValorantPlayerRoute =
+  AuthenticatedPlayerValorantPlayerRouteImport.update({
+    id: '/valorant-player',
+    path: '/valorant-player',
+    getParentRoute: () => AuthenticatedPlayerRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/hub': typeof AuthenticatedPlayerHubRoute
   '/performance': typeof AuthenticatedPlayerPerformanceRoute
   '/profile': typeof AuthenticatedPlayerProfileRoute
+  '/valorant-player': typeof AuthenticatedPlayerValorantPlayerRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -168,6 +176,7 @@ export interface FileRoutesByTo {
   '/hub': typeof AuthenticatedPlayerHubRoute
   '/performance': typeof AuthenticatedPlayerPerformanceRoute
   '/profile': typeof AuthenticatedPlayerProfileRoute
+  '/valorant-player': typeof AuthenticatedPlayerValorantPlayerRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,6 +199,7 @@ export interface FileRoutesById {
   '/_authenticated/_player/hub': typeof AuthenticatedPlayerHubRoute
   '/_authenticated/_player/performance': typeof AuthenticatedPlayerPerformanceRoute
   '/_authenticated/_player/profile': typeof AuthenticatedPlayerProfileRoute
+  '/_authenticated/_player/valorant-player': typeof AuthenticatedPlayerValorantPlayerRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/hub'
     | '/performance'
     | '/profile'
+    | '/valorant-player'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/hub'
     | '/performance'
     | '/profile'
+    | '/valorant-player'
   id:
     | '__root__'
     | '/'
@@ -249,6 +261,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_player/hub'
     | '/_authenticated/_player/performance'
     | '/_authenticated/_player/profile'
+    | '/_authenticated/_player/valorant-player'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -393,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPlayerProfileRouteImport
       parentRoute: typeof AuthenticatedPlayerRouteRoute
     }
+    '/_authenticated/_player/valorant-player': {
+      id: '/_authenticated/_player/valorant-player'
+      path: '/valorant-player'
+      fullPath: '/valorant-player'
+      preLoaderRoute: typeof AuthenticatedPlayerValorantPlayerRouteImport
+      parentRoute: typeof AuthenticatedPlayerRouteRoute
+    }
   }
 }
 
@@ -429,6 +449,7 @@ interface AuthenticatedPlayerRouteRouteChildren {
   AuthenticatedPlayerHubRoute: typeof AuthenticatedPlayerHubRoute
   AuthenticatedPlayerPerformanceRoute: typeof AuthenticatedPlayerPerformanceRoute
   AuthenticatedPlayerProfileRoute: typeof AuthenticatedPlayerProfileRoute
+  AuthenticatedPlayerValorantPlayerRoute: typeof AuthenticatedPlayerValorantPlayerRoute
 }
 
 const AuthenticatedPlayerRouteRouteChildren: AuthenticatedPlayerRouteRouteChildren =
@@ -437,6 +458,8 @@ const AuthenticatedPlayerRouteRouteChildren: AuthenticatedPlayerRouteRouteChildr
     AuthenticatedPlayerHubRoute: AuthenticatedPlayerHubRoute,
     AuthenticatedPlayerPerformanceRoute: AuthenticatedPlayerPerformanceRoute,
     AuthenticatedPlayerProfileRoute: AuthenticatedPlayerProfileRoute,
+    AuthenticatedPlayerValorantPlayerRoute:
+      AuthenticatedPlayerValorantPlayerRoute,
   }
 
 const AuthenticatedPlayerRouteRouteWithChildren =

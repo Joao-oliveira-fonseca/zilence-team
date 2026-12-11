@@ -3,6 +3,7 @@ import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import { valorantQueryOptions } from "@/components/valorant/data";
+import { tacticalBoardsQueryOptions, valorantSettingsQueryOptions } from "@/components/valorant/strategy-data";
 import { memberQueryOptions } from "@/lib/member";
 import { compositionsQueryOptions } from "@/lib/compositions";
 import { auditLogQueryOptions, pendingAccountsQueryOptions, playersQueryOptions, profilesQueryOptions, userRolesQueryOptions } from "@/lib/queries";
@@ -16,6 +17,8 @@ export const Route = createFileRoute("/_authenticated/_coach/valorant")({
   },
   loader: async ({ context }) => {
     await Promise.all([
+      context.queryClient.ensureQueryData(tacticalBoardsQueryOptions),
+      context.queryClient.ensureQueryData(valorantSettingsQueryOptions),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_players")),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_evaluations")),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_agent_pool")),

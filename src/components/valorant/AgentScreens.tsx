@@ -10,7 +10,7 @@ import { useI18n, type TranslationKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 import agents from "./agents.json";
 import { Choice, DraftDialog, Field, PlayerChoice, Subviews } from "./shared";
-import { useAgentPool, usePlayers, useSave, type ValAgent } from "./data";
+import { useAgentPool, usePlayers, useSave, useDelete, type ValAgent } from "./data";
 
 type Agent = (typeof agents)[number];
 const classLabels: Record<string, TranslationKey> = { duelist: "val.role.duelist", initiator: "val.role.initiator", controller: "val.role.controller", sentinel: "val.role.sentinel" };
@@ -41,13 +41,14 @@ function PoolEditor({ agent, entry, onClose }: { agent: Agent; entry: ValAgent |
   const [rating, setRating] = useState(entry?.rating ?? 3);
   const [comment, setComment] = useState(entry?.comment ?? "");
   const save = useSave("valorant_agent_pool", onClose);
+  const deletion = useDelete("valorant_agent_pool", onClose);
   function choosePlayer(id: string) {
     setPlayerId(id);
     const existing = pools.find((p) => p.player_id === id && p.agent_id === agent.id);
     setRating(existing?.rating ?? 3);
     setComment(existing?.comment ?? "");
   }
-  return <DraftDialog title={agent.name} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+  return <DraftDialog title={agent.name} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(entry ? { onDelete: () => { if (confirm(t("val.confirmDeleteRecord"))) deletion.mutate(entry.id); } } : {})} onSave={() => {
     if (!playerId) { toast.error(t("val.selectPlayer")); return; }
     const existing = pools.find((p) => p.player_id === playerId && p.agent_id === agent.id);
     save.mutate({ ...(existing ? { id: existing.id } : {}), values: { player_id: playerId, agent_id: agent.id, agent_name: agent.name, rating, comment } });

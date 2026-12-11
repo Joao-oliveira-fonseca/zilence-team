@@ -15,7 +15,7 @@ import type { Player } from "@/lib/member";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-export function InviteDialog({ player, onOpenChange }: { player: Player | null; onOpenChange: (open: boolean) => void }) {
+export function InviteDialog({ player, onOpenChange, game = "lol" }: { player: Pick<Player, "id" | "nickname"> | null; onOpenChange: (open: boolean) => void; game?: "lol" | "valorant" }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const invite = useServerFn(invitePlayer);
@@ -27,19 +27,22 @@ export function InviteDialog({ player, onOpenChange }: { player: Player | null; 
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const result = await invite({ data: { playerId: player!.id, email, redirectTo: `${window.location.origin}/reset-password` } });
+      const result = await invite({ data: { game, playerId: player!.id, email, redirectTo: `${window.location.origin}/reset-password` } });
       await writeAuditEntry({
         action: "account.invited",
         entityType: "player",
         entityId: player!.id,
         entityLabel: player!.nickname,
-        details: { email },
+        details: { email, game },
       });
       return result;
     },
     onSuccess: (result) => {
       toast.success(result.existing ? t("players.inviteLinkedExisting") : t("players.inviteSent", { email }));
-      queryClient.invalidateQueries({ queryKey: ["players"] });
+      queryClient.invalidateQueries({ queryKey: game === "valorant" ? ["valorant"] : ["players"] });
+      queryClient.invalidateQueries({ queryKey: ["member"] });
+      queryClient.invalidateQueries({ queryKey: ["profiles"] });
+      queryClient.invalidateQueries({ queryKey: ["user-roles"] });
       queryClient.invalidateQueries({ queryKey: ["pending-accounts"] });
       onOpenChange(false);
     },

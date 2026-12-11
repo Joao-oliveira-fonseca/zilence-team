@@ -19,7 +19,10 @@ export const Route = createFileRoute("/_authenticated/home")({
   beforeLoad: async ({ context }) => {
     const member = await context.queryClient.fetchQuery(memberQueryOptions);
     if (member?.role === "coach") throw redirect({ to: "/overview", replace: true });
-    if (member?.role === "player") throw redirect({ to: "/dashboard", replace: true });
+    if (member?.role === "player") {
+      if (member.valorantPlayer && !member.player) throw redirect({ to: "/valorant-player", replace: true });
+      throw redirect({ to: "/dashboard", replace: true });
+    }
   },
   component: PendingAccess,
 });

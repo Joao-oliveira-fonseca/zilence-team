@@ -10,7 +10,7 @@ import { EmptyState } from "@/components/common/Page";
 import { useI18n } from "@/i18n";
 import { memberQueryOptions } from "@/lib/member";
 import { AddButton, Choice, DraftDialog, Field, PlayerChoice, Subviews } from "./shared";
-import { useAgentPool, useEvaluations, useEvents, useNotes, usePlayers, useSave, useVisibilitySave, type ValNote, type ValTable } from "./data";
+import { useAgentPool, useEvaluations, useEvents, useNotes, usePlayers, useSave, useDelete, useVisibilitySave, type ValNote, type ValTable } from "./data";
 
 export function NotesScreen() {
   const { t } = useI18n();
@@ -29,7 +29,8 @@ function NoteEditor({ note, onClose }: { note: ValNote | null; onClose: () => vo
   const [title, setTitle] = useState(note?.title ?? "");
   const [content, setContent] = useState(note?.content ?? "");
   const save = useSave("valorant_coach_notes", onClose);
-  return <DraftDialog title={t(note ? "common.edit" : "val.addNote")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+  const deletion = useDelete("valorant_coach_notes", onClose);
+  return <DraftDialog title={t(note ? "common.edit" : "val.addNote")} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(note ? { onDelete: () => { if (confirm(t("val.confirmDeleteRecord"))) deletion.mutate(note.id); } } : {})} onSave={() => {
     if (!title.trim()) return;
     save.mutate({ ...(note ? { id: note.id } : {}), values: { title: title.trim(), content, player_id: player === "none" ? null : player, author_name: note?.author_name ?? member?.profile?.display_name ?? member?.email ?? "" } });
   }}><Badge variant="soft">{t("val.private")}</Badge><PlayerChoice value={player} onChange={setPlayer} allowNone /><Field label="notes.title"><Input required value={title} onChange={(e) => setTitle(e.target.value)} /></Field><Field label="notes.content"><Textarea rows={6} value={content} onChange={(e) => setContent(e.target.value)} /></Field></DraftDialog>;

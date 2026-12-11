@@ -19,7 +19,7 @@ export function DraftDialog({ title, open, onOpenChange, children, onSave, savin
       <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription className="sr-only">{title}</DialogDescription></DialogHeader>
       <form onSubmit={(event) => { event.preventDefault(); if (!saving) onSave?.(); }} className="space-y-5">
         {children}
-        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{t("common.save")}</Button>}</DialogFooter>
+        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" disabled={saving} onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{t("common.save")}</Button>}</DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;

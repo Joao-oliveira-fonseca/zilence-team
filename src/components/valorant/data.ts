@@ -116,6 +116,39 @@ export function useSave<T extends ValTable>(table: T, onDone?: () => void) {
   });
 }
 
+/** Return one affected row so a denied/missing deletion is never reported as successful. */
+const deleters: Record<ValTable, (id: string) => Promise<void>> = {
+  valorant_players: async (id) => {
+    const { error } = await supabase.from("valorant_players").delete().eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+  valorant_evaluations: async (id) => {
+    const { error } = await supabase.from("valorant_evaluations").delete().eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+  valorant_agent_pool: async (id) => {
+    const { error } = await supabase.from("valorant_agent_pool").delete().eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+  valorant_events: async (id) => {
+    const { error } = await supabase.from("valorant_events").delete().eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+  valorant_coach_notes: async (id) => {
+    const { error } = await supabase.from("valorant_coach_notes").delete().eq("id", id).select("id").single();
+    if (error) throw error;
+  },
+};
+export function useDelete(table: ValTable, onDone?: () => void) {
+  const qc = useQueryClient();
+  const { t } = useI18n();
+  return useMutation({
+    mutationFn: (id: string) => deleters[table](id),
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["valorant"] }); toast.success(t("val.deleted")); onDone?.(); },
+    onError: () => toast.error(t("common.error")),
+  });
+}
+
 type SharedTable = "valorant_evaluations" | "valorant_agent_pool" | "valorant_events";
 type Visibility = Database["public"]["Enums"]["visibility_level"];
 const visibilityWriters: Record<SharedTable, (id: string, visibility: Visibility) => Promise<void>> = {

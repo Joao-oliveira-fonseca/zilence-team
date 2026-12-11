@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const inviteSchema = z.object({
+  game: z.enum(["lol", "valorant"]).default("lol"),
   playerId: z.string().uuid(),
   email: z.string().trim().toLowerCase().email().max(255),
   redirectTo: z.string().url().max(500),
@@ -18,9 +19,11 @@ export const invitePlayer = createServerFn({ method: "POST" })
     });
     if (roleError || !isCoach) throw new Error("forbidden");
 
+    const table = data.game === "valorant" ? "valorant_players" : "players";
+
     // Reads through the coach's own session, so RLS confirms access to this player.
     const { data: player, error: playerError } = await context.supabase
-      .from("players")
+      .from(table)
       .select("id, nickname, user_id")
       .eq("id", data.playerId)
       .maybeSingle();
@@ -53,23 +56,25 @@ export const invitePlayer = createServerFn({ method: "POST" })
       existing = true;
     }
 
-    const { data: coachRole } = await supabaseAdmin
+    const { data: coachRole, error: coachError } = await supabaseAdmin
       .from("user_roles")
       .select("id")
       .eq("user_id", userId)
       .eq("role", "coach")
       .maybeSingle();
+    if (coachError) throw new Error("membership_read_failed");
     if (coachRole) throw new Error("account_is_coach");
 
-    const { data: otherLink } = await supabaseAdmin
-      .from("players")
+    const { data: otherLink, error: otherError } = await supabaseAdmin
+      .from(table)
       .select("id")
       .eq("user_id", userId)
       .neq("id", player.id)
       .maybeSingle();
+    if (otherError) throw new Error("membership_read_failed");
     if (otherLink) throw new Error("account_already_linked");
 
-    const { error: linkError } = await supabaseAdmin.from("players").update({ user_id: userId }).eq("id", player.id);
+    const { error: linkError } = await supabaseAdmin.from(table).update({ user_id: userId }).eq("id", player.id).is("user_id", null).select("id").single();
     if (linkError) throw new Error(linkError.message);
     const { error: roleInsertError } = await supabaseAdmin
       .from("user_roles")
@@ -96,12 +101,13 @@ export const rejectPendingAccount = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Recheck current membership before the destructive operation, not just UI state.
-    const [roles, players] = await Promise.all([
+    const [roles, players, valorantPlayers] = await Promise.all([
       supabaseAdmin.from("user_roles").select("id").eq("user_id", data.userId).limit(1),
       supabaseAdmin.from("players").select("id").eq("user_id", data.userId).limit(1),
+      supabaseAdmin.from("valorant_players").select("id").eq("user_id", data.userId).limit(1),
     ]);
-    if (roles.error || players.error) throw new Error("membership_read_failed");
-    if (roles.data.length || players.data.length) throw new Error("account_not_pending");
+    if (roles.error || players.error || valorantPlayers.error) throw new Error("membership_read_failed");
+    if (roles.data.length || players.data.length || valorantPlayers.data.length) throw new Error("account_not_pending");
 
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error("account_delete_failed");

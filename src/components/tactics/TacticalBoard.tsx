@@ -1,5 +1,7 @@
-import { useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { ArrowUpRight, Eraser, Hand, Pencil, RotateCcw, Trash2, Type } from "lucide-react";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { type BoardDocument, type Token, type Stroke } from "./board-model";
 import agents from "@/components/valorant/agents.json";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
@@ -7,10 +9,8 @@ import type { TranslationKey } from "@/i18n/pt";
 import { cn } from "@/lib/utils";
 
 type Pt = { x: number; y: number };
-type Kind = "ally" | "enemy" | "ward" | "control" | "zone" | "dragon" | "baron" | "herald" | "smoke" | "molly" | "flash" | "wall" | "spike" | "agent" | "text";
-type Token = { id: string; kind: Kind; label: string; x: number; y: number; image?: string; side?: "ally" | "enemy" };
-type Stroke = { id: string; color: string; points: Pt[]; arrow?: boolean };
-type Tool = "move" | "draw" | "arrow" | "erase";
+type Kind = Token["kind"];
+type Tool = "move" | "pan" | "draw" | "arrow" | "erase";
 type MapDef = { id: string; name: string; image: string; info: string };
 
 const LOL_MAPS: MapDef[] = [
@@ -46,20 +46,21 @@ function TokenShape({ tk }: { tk: Token }) {
   }
 }
 
-export function TacticalBoard({ game }: { game: "lol" | "valorant" }) {
+export function TacticalBoard({ game, initialDocument, onChange }: { game: "lol" | "valorant"; initialDocument?: BoardDocument; onChange?: (document: BoardDocument) => void }) {
   const { t } = useI18n();
   const maps = game === "lol" ? LOL_MAPS : VAL_MAPS;
   const svgRef = useRef<SVGSVGElement>(null);
-  const [mapId, setMapId] = useState(maps[0]?.id ?? "");
+  const [mapId, setMapId] = useState(initialDocument?.mapId ?? maps[0]?.id ?? "");
   const [tool, setTool] = useState<Tool>("move");
   const [color, setColor] = useState(COLORS[0] ?? "#FF781F");
-  const [tokens, setTokens] = useState<Token[]>([]);
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [tokens, setTokens] = useState<Token[]>(initialDocument?.tokens ?? []);
+  const [strokes, setStrokes] = useState<Stroke[]>(initialDocument?.strokes ?? []);
   const [history, setHistory] = useState<{ tokens: Token[]; strokes: Stroke[] }[]>([]);
   const drag = useRef<string | null>(null);
   const drawing = useRef<string | null>(null);
   const current = maps.find((m) => m.id === mapId) ?? maps[0];
 
+  useEffect(() => { onChange?.({ mapId, tokens, strokes }); }, [mapId, tokens, strokes, onChange]);
   const snapshot = () => setHistory((h) => [...h.slice(-30), { tokens, strokes }]);
   const toPt = (e: RPointerEvent): Pt => {
     const r = svgRef.current?.getBoundingClientRect();
@@ -104,20 +105,31 @@ export function TacticalBoard({ game }: { game: "lol" | "valorant" }) {
 
   return <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
     <div className="min-w-0 overflow-hidden rounded-md border border-border bg-black">
-      <svg ref={svgRef} viewBox="0 0 1000 1000" className={cn("block aspect-square w-full touch-none select-none", (tool === "draw" || tool === "arrow") && "cursor-crosshair")} onPointerDown={onBoardDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} role="img" aria-label={`${t("board.title")} — ${current?.name ?? ""}`}>
+      <TransformWrapper minScale={1} maxScale={5} wheel={{ step: 0.08 }} panning={{ disabled: tool !== "pan", velocityDisabled: true }} pinch={{ disabled: tool !== "pan" }} doubleClick={{ disabled: true }}>
+        {({ zoomIn, zoomOut, resetTransform }) => <>
+          <div className="flex justify-end gap-1 border-b border-border bg-background p-1">
+            <Button size="sm" variant="ghost" aria-label={t("board.zoomOut")} onClick={() => zoomOut()}>−</Button>
+            <Button size="sm" variant="ghost" aria-label={t("board.zoomIn")} onClick={() => zoomIn()}>+</Button>
+            <Button size="sm" variant="ghost" onClick={() => resetTransform()}>{t("board.resetView")}</Button>
+          </div>
+          <TransformComponent wrapperStyle={{ width: "100%", aspectRatio: "1", touchAction: "none" }} contentStyle={{ width: "100%" }}>
+      <svg ref={svgRef} viewBox="0 0 1000 1000" className={cn("block aspect-square w-full touch-none select-none", (tool === "draw" || tool === "arrow") && "cursor-crosshair")} onPointerDown={onBoardDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} role="img" aria-label={`${t("board.title")} — ${current?.name ?? ""}`}>
         <defs>{COLORS.map((c) => <marker key={c} id={`ah-${c.slice(1)}`} viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill={c} /></marker>)}</defs>
         <rect width="1000" height="1000" fill="#000" />
         {current && <image href={current.image} x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" />}
         {strokes.map((s) => <polyline key={s.id} points={s.points.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={s.color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" {...(s.arrow ? { markerEnd: `url(#ah-${s.color.slice(1)})` } : {})} onPointerDown={(e) => { if (tool === "erase") { e.stopPropagation(); snapshot(); setStrokes((all) => all.filter((x) => x.id !== s.id)); } }} className={tool === "erase" ? "cursor-pointer" : ""} />)}
         {tokens.map((tk) => <g key={tk.id} transform={`translate(${tk.x} ${tk.y})`} onPointerDown={(e) => onTokenDown(e, tk)} className={tool === "draw" ? "" : "cursor-grab"}><TokenShape tk={tk} /></g>)}
       </svg>
+          </TransformComponent>
+        </>}
+      </TransformWrapper>
     </div>
     <aside className="space-y-4">
       <label className="block text-sm"><span className="eyebrow mb-1 block">{t("board.map")}</span>
-        <select className="w-full rounded-md border border-border bg-background px-3 py-2" value={current?.id ?? ""} onChange={(e) => { setMapId(e.target.value); setTokens([]); setStrokes([]); setHistory([]); }}>{maps.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
+        <select className="w-full rounded-md border border-border bg-background px-3 py-2" value={current?.id ?? ""} onChange={(e) => { if ((tokens.length || strokes.length) && !confirm(t("val.discardBoard"))) return; setMapId(e.target.value); setTokens([]); setStrokes([]); setHistory([]); }}>{maps.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
         {current && <span className="mt-1 block text-xs text-muted-foreground">{current.info}</span>}</label>
       <div><p className="eyebrow mb-2">{t("board.tools")}</p><div className="flex gap-2">
-        {([["move", Hand, "board.move"], ["draw", Pencil, "board.draw"], ["arrow", ArrowUpRight, "board.arrow"], ["erase", Eraser, "board.erase"]] as const).map(([id, Icon, key]) => <Button key={id} size="sm" variant={tool === id ? "default" : "outline"} onClick={() => setTool(id)} aria-label={t(key)} title={t(key)}><Icon className="size-4" /></Button>)}
+        {([["move", Hand, "board.move"], ["pan", Hand, "board.pan"], ["draw", Pencil, "board.draw"], ["arrow", ArrowUpRight, "board.arrow"], ["erase", Eraser, "board.erase"]] as const).map(([id, Icon, key]) => <Button key={id} size="sm" variant={tool === id ? "default" : "outline"} onClick={() => setTool(id)} aria-label={t(key)} title={t(key)}><Icon className="size-4" /></Button>)}
       </div>
       <div className="mt-2 flex gap-2">{COLORS.map((c) => <button key={c} type="button" aria-label={c} onClick={() => { setColor(c); setTool("draw"); }} className={cn("size-7 rounded-full border-2", color === c ? "border-primary" : "border-border")} style={{ background: c }} />)}</div></div>
       <div><p className="eyebrow mb-2">{t("board.add")}</p><div className="grid grid-cols-2 gap-2">

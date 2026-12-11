@@ -76,3 +76,11 @@
 - [x] Área de composições (LoL e VALORANT)
 - [x] Simulador de draft estilo LoL Draft (bans/picks em ordem, tempo por turno)
 - [x] Excluir/recusar contas na área VALORANT
+
+## Conclusão solicitada — VALORANT
+- [ ] Salvar, reabrir, editar e excluir quadros táticos privados; ampliar zoom e movimentação
+- [ ] Excluir jogadores, avaliações, Agent Pool, eventos e observações com confirmação
+- [ ] Concluir identidade própria da equipe sem alterar LoL
+- [ ] Convidar jogadores de VALORANT por e-mail no mesmo fluxo do LoL
+- [ ] Criar área de player VALORANT com 4 seções e somente conteúdo autorizado
+- [ ] Manter pt/es, permissões existentes e não executar testes ou preview por pedido do usuário

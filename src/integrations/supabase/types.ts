@@ -1069,6 +1069,68 @@ export type Database = {
         }
         Relationships: []
       }
+      valorant_tactical_boards: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          document: NonNullable<Json>
+          id: string
+          map_id: string
+          name: string
+          notes: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          document?: NonNullable<Json>
+          id?: string
+          map_id: string
+          name: string
+          notes?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          document?: NonNullable<Json>
+          id?: string
+          map_id?: string
+          name?: string
+          notes?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      valorant_team_settings: {
+        Row: {
+          about: string | null
+          id: number
+          logo_url: string | null
+          name: string
+          slogan: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          id?: number
+          logo_url?: string | null
+          name?: string
+          slogan?: string
+          updated_at?: string
+        }
+        Update: {
+          about?: string | null
+          id?: number
+          logo_url?: string | null
+          name?: string
+          slogan?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       vod_reviews: {
         Row: {
           category: Database["public"]["Enums"]["vod_category"]

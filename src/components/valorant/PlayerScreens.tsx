@@ -1,3 +1,4 @@
+import { InviteDialog } from "@/components/players/AccountDialogs";
 import { StarLegend } from "@/components/common/StarLegend";
 import { useState } from "react";
 import { Star, UserRound } from "lucide-react";
@@ -14,7 +15,7 @@ import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { memberQueryOptions } from "@/lib/member";
 import { AddButton, Band, categories, Choice, DraftDialog, Field, PlayerChoice, roles, Subviews } from "./shared";
-import { average, localDateInput, numericScores, textComments, useAgentPool, useEvaluations, useEvents, useNotes, usePlayers, useSave, type ValEvaluation, type ValInsert, type ValPlayer } from "./data";
+import { average, localDateInput, numericScores, textComments, useAgentPool, useEvaluations, useEvents, useNotes, usePlayers, useSave, useDelete, type ValEvaluation, type ValInsert, type ValPlayer } from "./data";
 
 export function Roster() {
   const { t } = useI18n();
@@ -29,6 +30,7 @@ export function PlayersScreen() {
   const { t } = useI18n();
   const { data: players } = usePlayers();
   const [editing, setEditing] = useState<ValPlayer | "new" | null>(null);
+  const [inviting, setInviting] = useState<ValPlayer | null>(null);
   const [profile, setProfile] = useState<ValPlayer | null>(null);
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("all");
@@ -36,9 +38,10 @@ export function PlayersScreen() {
   return <>
     <div className="mb-5"><AddButton label="players.add" onClick={() => setEditing("new")} /></div>
     <Subviews items={[
-      { id: "players", label: "nav.players", content: <><div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><Input aria-label={t("common.search")} placeholder={t("players.searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} /><Choice label="val.role" value={role} onChange={setRole} options={[{ value: "all", label: t("common.all") }, ...roles.map((r) => ({ value: r, label: t(`val.role.${r}`) }))]} /></div>{filtered.length ? <div className="divide-y divide-border">{filtered.map((p) => <div key={p.id} className="flex flex-wrap items-center gap-3 py-4"><div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.nickname} {p.is_igl && <Badge variant="soft">IGL</Badge>}</p><p className="mt-1 text-xs text-muted-foreground">{t(`val.role.${p.main_role}`)} · {t(`status.${p.status}`)} · {t(p.roster_slot === "reserve" ? "val.reserves" : "val.starter")}</p></div><Button variant="outline" size="sm" onClick={() => setProfile(p)}>{t("val.previewPlayer")}</Button><Button variant="ghost" size="sm" onClick={() => setEditing(p)}>{t("common.edit")}</Button></div>)}</div> : <EmptyState text={t("val.noPlayers")} />}</> },
+      { id: "players", label: "nav.players", content: <><div className="mb-4 grid gap-3 sm:grid-cols-[1fr_220px]"><Input aria-label={t("common.search")} placeholder={t("players.searchPlaceholder")} value={query} onChange={(e) => setQuery(e.target.value)} /><Choice label="val.role" value={role} onChange={setRole} options={[{ value: "all", label: t("common.all") }, ...roles.map((r) => ({ value: r, label: t(`val.role.${r}`) }))]} /></div>{filtered.length ? <div className="divide-y divide-border">{filtered.map((p) => <div key={p.id} className="flex flex-wrap items-center gap-3 py-4"><div className="min-w-0 flex-1"><p className="break-words font-semibold">{p.nickname} {p.is_igl && <Badge variant="soft">IGL</Badge>}</p><p className="mt-1 text-xs text-muted-foreground">{t(`val.role.${p.main_role}`)} · {t(`status.${p.status}`)} · {t(p.roster_slot === "reserve" ? "val.reserves" : "val.starter")}</p></div><Button variant="outline" size="sm" onClick={() => setProfile(p)}>{t("val.previewPlayer")}</Button><Button variant="ghost" size="sm" onClick={() => setEditing(p)}>{t("common.edit")}</Button>{!p.user_id && <Button variant="outline" size="sm" onClick={() => setInviting(p)}>{t("players.invite")}</Button>}</div>)}</div> : <EmptyState text={t("val.noPlayers")} />}</> },
       { id: "roster", label: "val.roster", content: <Roster /> },
     ]} />
+    {inviting && <InviteDialog game="valorant" player={inviting} onOpenChange={(open) => { if (!open) setInviting(null); }} />}
     {editing && <PlayerEditor key={editing === "new" ? "new" : editing.id} player={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
     {profile && <PlayerProfile player={players.find((p) => p.id === profile.id) ?? profile} onClose={() => setProfile(null)} />}
   </>;
@@ -48,13 +51,14 @@ function PlayerEditor({ player, onClose }: { player: ValPlayer | null; onClose: 
   const { t } = useI18n();
   const [values, setValues] = useState<ValInsert<"valorant_players">>({ user_id: player?.user_id ?? null, nickname: player?.nickname ?? "", real_name: player?.real_name ?? "", avatar_url: player?.avatar_url ?? "", main_role: player?.main_role ?? "flex", secondary_role: player?.secondary_role ?? null, is_igl: player?.is_igl ?? false, roster_slot: player?.roster_slot ?? "starter", rank: player?.rank ?? "", region: player?.region ?? "", description: player?.description ?? "", status: player?.status ?? "active" });
   const save = useSave("valorant_players", onClose);
+  const deletion = useDelete("valorant_players", onClose);
   const profiles = useQuery(profilesQueryOptions);
   const roleRows = useQuery(userRolesQueryOptions);
   const { data: allPlayers } = usePlayers();
   const playerIds = new Set((roleRows.data ?? []).filter((r) => r.role === "player").map((r) => r.user_id));
   const taken = new Set(allPlayers.filter((p) => p.id !== player?.id && p.user_id).map((p) => p.user_id));
   const accounts = (profiles.data ?? []).filter((p) => playerIds.has(p.id) && !taken.has(p.id));
-  return <DraftDialog title={t(player ? "common.edit" : "players.createTitle")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+  return <DraftDialog title={t(player ? "common.edit" : "players.createTitle")} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(player ? { onDelete: () => { if (confirm(t("val.confirmDeletePlayer"))) deletion.mutate(player.id); } } : {})} onSave={() => {
     if (!values.nickname.trim()) return;
     const clean = { ...values, nickname: values.nickname.trim(), avatar_url: values.avatar_url?.trim() || null };
     save.mutate({ ...(player ? { id: player.id } : {}), values: clean });
@@ -105,7 +109,8 @@ function EvaluationEditor({ evaluation, onClose }: { evaluation: ValEvaluation |
   const [scores, setScores] = useState<Record<string, number>>(evaluation ? numericScores(evaluation.scores) : {});
   const [comments, setComments] = useState<Record<string, string>>(evaluation ? textComments(evaluation.comments) : {});
   const save = useSave("valorant_evaluations", onClose);
-  return <DraftDialog title={t(evaluation ? "common.edit" : "eval.new")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+  const deletion = useDelete("valorant_evaluations", onClose);
+  return <DraftDialog title={t(evaluation ? "common.edit" : "eval.new")} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(evaluation ? { onDelete: () => { if (confirm(t("val.confirmDeleteRecord"))) deletion.mutate(evaluation.id); } } : {})} onSave={() => {
     if (!playerId) { toast.error(t("val.selectPlayer")); return; }
     const overall = average(scores);
     if (overall === null) { toast.error(t("eval.needScore")); return; }

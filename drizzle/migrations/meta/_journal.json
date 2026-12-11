@@ -78,6 +78,13 @@
       "when": 1796849246982,
       "tag": "0010_team_compositions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797007501284,
+      "tag": "0011_valorant_saved_tactics_and_identity",
+      "breakpoints": true
     }
   ]
 }

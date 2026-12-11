@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/common/Page";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { AddButton, Choice, DraftDialog, Field, Subviews } from "./shared";
-import { localDateInput, localDateTimeInput, useEvents, usePlayers, useSave, type ValEvent } from "./data";
+import { localDateInput, localDateTimeInput, useEvents, usePlayers, useSave, useDelete, type ValEvent } from "./data";
 
 const eventTypes = ["training", "scrim", "championship", "official_match", "team_meeting", "draft_review", "other"] as const;
 type EventType = (typeof eventTypes)[number];
@@ -64,8 +64,9 @@ function EventEditor({ event, date, type, onClose }: EditEvent & { onClose: () =
   const [description, setDescription] = useState(event?.description ?? "");
   const [participants, setParticipants] = useState<string[]>(event?.participant_ids ?? []);
   const save = useSave("valorant_events", onClose);
+  const deletion = useDelete("valorant_events", onClose);
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return <DraftDialog title={t(event ? "common.edit" : "val.newEvent")} open onOpenChange={(o) => { if (!o && !save.isPending) onClose(); }} saving={save.isPending} onSave={() => {
+  return <DraftDialog title={t(event ? "common.edit" : "val.newEvent")} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(event ? { onDelete: () => { if (confirm(t("val.confirmDeleteRecord"))) deletion.mutate(event.id); } } : {})} onSave={() => {
     if (!title.trim() || !start) return;
     if (end && new Date(end) <= new Date(start)) { toast.error(t("val.invalidEnd")); return; }
     save.mutate({ ...(event ? { id: event.id } : {}), values: { title: title.trim(), event_type: eventType, starts_at: new Date(start).toISOString(), ends_at: end ? new Date(end).toISOString() : null, timezone, location, opponent, description, participant_ids: participants } });
