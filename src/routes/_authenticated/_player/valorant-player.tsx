@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 import { valorantQueryOptions } from "@/components/valorant/data";
 import { memberQueryOptions } from "@/lib/member";
-import { ValorantPlayerWorkspace, playerSections, type ValPlayerSection } from "@/components/valorant/PlayerWorkspace";
+import { ValorantPlayerWorkspace } from "@/components/valorant/PlayerWorkspace";
+import { playerSections, type ValPlayerSection } from "@/components/valorant/shared";
+import { valorantSettingsQueryOptions } from "@/components/valorant/strategy-data";
 
 export const Route = createFileRoute("/_authenticated/_player/valorant-player")({
   validateSearch: (search: Record<string, unknown>): { section?: ValPlayerSection } => {
@@ -14,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/_player/valorant-player")(
   loader: async ({ context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(memberQueryOptions),
+      context.queryClient.ensureQueryData(valorantSettingsQueryOptions),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_players")),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_evaluations")),
       context.queryClient.ensureQueryData(valorantQueryOptions("valorant_agent_pool")),

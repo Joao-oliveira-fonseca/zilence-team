@@ -48,7 +48,8 @@ import { isLanguage, useI18n, LANGUAGES, type TranslationKey } from "@/i18n";
 import { useChangeLanguage } from "@/components/common/LanguageSwitch";
 import { LogoLockup, LogoMark } from "@/components/common/Logo";
 import { cn } from "@/lib/utils";
-import { sections } from "@/components/valorant/shared";
+import { sections, playerSections } from "@/components/valorant/shared";
+import { valorantSettingsQueryOptions } from "@/components/valorant/strategy-data";
 
 type NavItem = { to: string; label: TranslationKey; icon: typeof LayoutDashboard };
 
@@ -81,11 +82,13 @@ function AppSidebar({ role }: { role: AppRole | null }) {
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
-  const isValorant = pathname === "/valorant";
-  const currentSection = new URLSearchParams(searchStr).get("section") ?? "overview";
+  const isValorantPlayer = pathname === "/valorant-player";
+  const isValorant = pathname === "/valorant" || isValorantPlayer;
+  const currentSection = new URLSearchParams(searchStr).get("section") ?? (isValorantPlayer ? "dashboard" : "overview");
   const items = navFor(role);
   const { data: savedTeam } = useQuery({ ...teamSettingsQueryOptions, enabled: role !== null && !isValorant });
-  const team = isValorant ? null : savedTeam;
+  const { data: valTeam } = useQuery({ ...valorantSettingsQueryOptions, enabled: role !== null && isValorant });
+  const team = isValorant ? valTeam : savedTeam;
 
   return (
     <Sidebar collapsible="icon">
@@ -101,13 +104,13 @@ function AppSidebar({ role }: { role: AppRole | null }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {items.map((item) => {
-                  const section = sections.find((section) => `/${section}` === item.to) ?? "overview";
+                  const section = isValorantPlayer ? (playerSections.find((section) => `/${section}` === item.to) ?? "dashboard") : (sections.find((section) => `/${section}` === item.to) ?? "overview");
                   const active = isValorant ? currentSection === section : pathname === item.to || pathname.startsWith(item.to + "/");
                   return (
                     <SidebarMenuItem key={item.to}>
                       <SidebarMenuButton asChild isActive={active} tooltip={t(item.label)}>
                         <Link
-                          to={isValorant ? "/valorant" : item.to}
+                          to={isValorantPlayer ? "/valorant-player" : isValorant ? "/valorant" : item.to}
                           search={isValorant ? { section } : {}}
                           onClick={() => setOpenMobile(false)}
                           className={cn(
@@ -147,7 +150,7 @@ export function AppShell() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const synced = useRef(false);
-  const isValorant = useRouterState({ select: (s) => s.location.pathname === "/valorant" });
+  const isValorant = useRouterState({ select: (s) => s.location.pathname === "/valorant" || s.location.pathname === "/valorant-player" });
 
   // Apply the language saved on the account once per session.
   useEffect(() => {
@@ -165,8 +168,8 @@ export function AppShell() {
     navigate({ to: "/auth", replace: true });
   }
 
-  const name = (isValorant ? null : member?.player?.nickname) ?? member?.profile?.display_name ?? member?.email ?? "";
-  const avatar = (isValorant ? null : member?.player?.avatar_url) ?? member?.profile?.avatar_url ?? undefined;
+  const name = (isValorant ? member?.valorantPlayer?.nickname : member?.player?.nickname) ?? member?.profile?.display_name ?? member?.email ?? "";
+  const avatar = (isValorant ? member?.valorantPlayer?.avatar_url : member?.player?.avatar_url) ?? member?.profile?.avatar_url ?? undefined;
 
   return (
     <SidebarProvider>
@@ -175,9 +178,17 @@ export function AppShell() {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur md:px-5">
             <SidebarTrigger />
-            {member?.role === "coach" && <DropdownMenu>
+            {(member?.role === "coach" || member?.role === "player") && <DropdownMenu>
               <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="min-w-0" aria-label={t("game.choose")}><span className="truncate">{t(isValorant ? "game.valorant" : "game.lol")}</span><ChevronDown className="size-4 shrink-0" /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="start"><DropdownMenuLabel>{t("game.choose")}</DropdownMenuLabel><DropdownMenuItem asChild><Link to="/overview">{t("game.lol")}</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/valorant" search={{ section: "overview" }}>{t("game.valorant")} · {t("val.draft")}</Link></DropdownMenuItem></DropdownMenuContent>
+              <DropdownMenuContent align="start"><DropdownMenuLabel>{t("game.choose")}</DropdownMenuLabel>
+                {member.role === "coach" ? <>
+                  <DropdownMenuItem asChild><Link to="/overview">{t("game.lol")}</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/valorant" search={{ section: "overview" }}>{t("game.valorant")}</Link></DropdownMenuItem>
+                </> : <>
+                  <DropdownMenuItem asChild><Link to="/dashboard">{t("game.lol")}</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/valorant-player">{t("game.valorant")}</Link></DropdownMenuItem>
+                </>}
+              </DropdownMenuContent>
             </DropdownMenu>}
             <div className="flex-1" />
             {!isValorant && <NotificationCenter />}

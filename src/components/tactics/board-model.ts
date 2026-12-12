@@ -13,7 +13,7 @@ export type Token = z.infer<typeof tokenSchema>;
 export type Stroke = z.infer<typeof strokeSchema>;
 export const emptyBoard = (mapId = "ascent"): BoardDocument => ({ mapId, tokens: [], strokes: [] });
 export function readBoard(value: unknown, mapId: string): BoardDocument {
-  const parsed = boardSchema.safeParse(value);
+  const parsed = boardSchema.safeParse(value && typeof value === "object" && !Array.isArray(value) ? { ...value, mapId } : value);
   if (!parsed.success) throw new Error("invalid_board_document");
   return { ...parsed.data, mapId };
 }

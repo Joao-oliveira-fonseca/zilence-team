@@ -7,11 +7,9 @@ import { PageHeader, EmptyState, StatCard } from "@/components/common/Page";
 import { StarLegend } from "@/components/common/StarLegend";
 import { useI18n } from "@/i18n";
 import { memberQueryOptions } from "@/lib/member";
-import { categories } from "./shared";
+import { categories, type ValPlayerSection } from "./shared";
 import { numericScores, textComments, usePlayers, useEvaluations, useAgentPool, useEvents, type ValEvaluation } from "./data";
 
-export const playerSections = ["dashboard", "performance", "hub", "profile"] as const;
-export type ValPlayerSection = (typeof playerSections)[number];
 export function ValorantPlayerWorkspace({ section, onSectionChange }: { section: ValPlayerSection; onSectionChange: (section: ValPlayerSection) => void }) {
   const { t, locale } = useI18n();
   const { data: member } = useSuspenseQuery(memberQueryOptions);

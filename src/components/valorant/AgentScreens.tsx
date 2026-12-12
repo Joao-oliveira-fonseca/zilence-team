@@ -42,13 +42,14 @@ function PoolEditor({ agent, entry, onClose }: { agent: Agent; entry: ValAgent |
   const [comment, setComment] = useState(entry?.comment ?? "");
   const save = useSave("valorant_agent_pool", onClose);
   const deletion = useDelete("valorant_agent_pool", onClose);
+  const deleteTarget = pools.find((p) => p.player_id === playerId && p.agent_id === agent.id);
   function choosePlayer(id: string) {
     setPlayerId(id);
     const existing = pools.find((p) => p.player_id === id && p.agent_id === agent.id);
     setRating(existing?.rating ?? 3);
     setComment(existing?.comment ?? "");
   }
-  return <DraftDialog title={agent.name} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(entry ? { onDelete: () => { if (confirm(t("val.confirmDeleteRecord"))) deletion.mutate(entry.id); } } : {})} onSave={() => {
+  return <DraftDialog title={agent.name} open onOpenChange={(o) => { if (!o && !save.isPending && !deletion.isPending) onClose(); }} saving={save.isPending || deletion.isPending} {...(deleteTarget ? { onDelete: () => { if (confirm(t("val.confirmDeleteRecord"))) deletion.mutate(deleteTarget.id); } } : {})} onSave={() => {
     if (!playerId) { toast.error(t("val.selectPlayer")); return; }
     const existing = pools.find((p) => p.player_id === playerId && p.agent_id === agent.id);
     save.mutate({ ...(existing ? { id: existing.id } : {}), values: { player_id: playerId, agent_id: agent.id, agent_name: agent.name, rating, comment } });

@@ -1,7 +1,10 @@
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { valorantSettingsQueryOptions } from "./strategy-data";
 import { TeamMembers } from "@/components/team/TeamMembers";
 import { TeamAuditLog } from "@/components/team/TeamAuditLog";
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -72,5 +75,30 @@ export function TeamScreen() {
 
 export function TeamSettings() {
   const { t } = useI18n();
-  return <form className="max-w-2xl space-y-5" onSubmit={(event) => event.preventDefault()}><div className="grid gap-4 sm:grid-cols-2"><Field label="team.name"><Input defaultValue="ZILENCE" /></Field><Field label="team.game"><Input value="VALORANT" disabled /></Field></div><Field label="team.slogan"><Input defaultValue="BUILT TO COMPETE." /></Field><Field label="team.logoUrl"><Input type="url" /></Field><Field label="team.about"><Textarea rows={5} /></Field><Button disabled type="submit">{t("common.save")}</Button></form>;
+  const qc = useQueryClient();
+  const { data: settings } = useSuspenseQuery(valorantSettingsQueryOptions);
+  const [name, setName] = useState(settings.name);
+  const [slogan, setSlogan] = useState(settings.slogan);
+  const [logo, setLogo] = useState(settings.logo_url ?? "");
+  const [about, setAbout] = useState(settings.about ?? "");
+  const save = useMutation({
+    mutationFn: async () => {
+      const url = logo.trim();
+      if (url && !/^https?:\/\//i.test(url)) throw new Error("invalid_logo_url");
+      const { error } = await supabase.from("valorant_team_settings").update({ name: name.trim(), slogan: slogan.trim(), logo_url: url || null, about: about.trim() || null }).eq("id", 1).select("id").single();
+      if (error) throw error;
+    },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["valorant", "team-settings"] }); toast.success(t("team.saved")); },
+    onError: (error: Error) => toast.error(t(error.message === "invalid_logo_url" ? "team.invalidLogoUrl" : "common.error")),
+  });
+  return <form className="max-w-2xl space-y-5" onSubmit={(event) => { event.preventDefault(); if (name.trim() && !save.isPending) save.mutate(); }}>
+    <p className="text-sm text-muted-foreground">{t("val.settingsHint")}</p>
+    <fieldset disabled={save.isPending} className="space-y-5">
+      <div className="grid gap-4 sm:grid-cols-2"><Field label="team.name"><Input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} /></Field><Field label="team.game"><Input value="VALORANT" readOnly /></Field></div>
+      <Field label="team.slogan"><Input maxLength={120} value={slogan} onChange={(e) => setSlogan(e.target.value)} /></Field>
+      <Field label="team.logoUrl"><Input type="url" value={logo} onChange={(e) => setLogo(e.target.value)} /></Field>
+      <Field label="team.about"><Textarea rows={5} maxLength={5000} value={about} onChange={(e) => setAbout(e.target.value)} /></Field>
+      <Button disabled={save.isPending || !name.trim()} type="submit">{t("common.save")}</Button>
+    </fieldset>
+  </form>;
 }

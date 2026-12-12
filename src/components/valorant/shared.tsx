@@ -9,6 +9,9 @@ import { usePlayers } from "./data";
 
 export const sections = ["overview", "players", "operations", "analysis", "visibility", "team", "settings"] as const;
 export type ValorantSection = (typeof sections)[number];
+export const playerSections = ["dashboard", "performance", "hub", "profile"] as const;
+export type ValPlayerSection = (typeof playerSections)[number];
+
 export const roles = ["duelist", "initiator", "controller", "sentinel", "flex"] as const;
 export const categories = ["mechanics", "sense", "communication", "utility", "consistency", "competitiveness"] as const;
 

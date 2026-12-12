@@ -65,7 +65,7 @@ export function TacticalBoard({ game, initialDocument, onChange }: { game: "lol"
   const toPt = (e: RPointerEvent): Pt => {
     const r = svgRef.current?.getBoundingClientRect();
     if (!r) return { x: 0, y: 0 };
-    return { x: ((e.clientX - r.left) / r.width) * 1000, y: ((e.clientY - r.top) / r.height) * 1000 };
+    return { x: Math.max(0, Math.min(1000, ((e.clientX - r.left) / r.width) * 1000)), y: Math.max(0, Math.min(1000, ((e.clientY - r.top) / r.height) * 1000)) };
   };
   const labels: Partial<Record<Kind, string>> = { dragon: "D", baron: "B", herald: "H" };
   const addToken = (kind: Kind) => {
