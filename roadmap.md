@@ -84,3 +84,6 @@
 - [x] Convidar jogadores de VALORANT por e-mail no mesmo fluxo do LoL
 - [x] Criar área de player VALORANT com 4 seções e somente conteúdo autorizado
 - [x] Manter pt/es, permissões existentes e não executar testes ou preview por pedido do usuário
+
+## Pedido — Banco externo vwprjoaugozbynstyapc
+- [ ] Decidir com o usuário se o app inteiro (LoL + VALORANT) muda para o banco externo (aguardando resposta; nada alterado)
