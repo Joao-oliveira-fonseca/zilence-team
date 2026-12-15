@@ -86,4 +86,8 @@
 - [x] Manter pt/es, permissões existentes e não executar testes ou preview por pedido do usuário
 
 ## Pedido — Banco externo vwprjoaugozbynstyapc
-- [ ] Decidir com o usuário se o app inteiro (LoL + VALORANT) muda para o banco externo (aguardando resposta; nada alterado)
+- [x] Usuário decidiu manter o banco atual; não usar o banco externo
+
+## Pedido — Expansão com MongoDB Atlas (só diagnóstico)
+- [x] Diagnóstico técnico e plano de implementação apresentados; nada implementado
+- [ ] Implementar a API Node + MongoDB (aguarda aprovação do plano e dados do Atlas)
