@@ -47,3 +47,5 @@ use the editor.
 - Team compositions for both games live in one coach-only `team_compositions` table keyed by `game`; picks are a jsonb list of {slot,id,name}. Why: same shape for LoL and VALORANT, strategy stays private to coaches.
 - VALORANT tactical boards are coach-only rows in `valorant_tactical_boards` (document jsonb validated by `board-model.ts`); VALORANT identity is the single-row `valorant_team_settings`. Why: strategies stay private and LoL identity stays untouched.
 - `invitePlayer` takes a `game` field and links the account to `players` or `valorant_players`; VALORANT players use `/valorant-player` with the same 4 player sections. Why: one invitation flow for both games, separate player areas.
+
+- `api/` is a standalone Node/Express service for Render; never import it into the frontend or replace existing Auth/Cloud access with it. Why: MongoDB connectivity is additive and independently deployed.

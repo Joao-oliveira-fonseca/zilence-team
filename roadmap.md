@@ -90,4 +90,5 @@
 
 ## Pedido — Expansão com MongoDB Atlas (só diagnóstico)
 - [x] Diagnóstico técnico e plano de implementação apresentados; nada implementado
-- [ ] Implementar a API Node + MongoDB (aguarda aprovação do plano e dados do Atlas)
+- [x] Criar API Node/Express independente em `api/`, com conexão opcional ao Atlas e `/health`, sem alterar o frontend, autenticação ou dados
+- [ ] Conectar ao Atlas e hospedar no Render (aguarda MONGODB_URI e configuração no serviço externo; não conectar o frontend nesta etapa)

@@ -5,6 +5,7 @@ import { getDatabaseStatus } from "../database/connection.js";
 export const healthRouter = Router();
 
 healthRouter.get("/", (_request, response) => {
+  response.set("Cache-Control", "no-store");
   const database = getDatabaseStatus();
   const available = database.connected || !database.configured;
 

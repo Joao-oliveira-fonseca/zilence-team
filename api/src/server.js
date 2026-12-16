@@ -5,15 +5,15 @@ import express from "express";
 import helmet from "helmet";
 import { z } from "zod";
 
-import {
-  connectDatabase,
-  disconnectDatabase,
-} from "./database/connection.js";
+import { connectDatabase, disconnectDatabase } from "./database/connection.js";
 import { healthRouter } from "./routes/health.js";
 
 const environmentSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  MONGODB_URI: z.string().trim().min(1).optional(),
+  MONGODB_URI: z.preprocess(
+    (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+    z.string().trim().min(1).optional(),
+  ),
   CORS_ORIGINS: z
     .string()
     .min(1)
@@ -25,9 +25,7 @@ const environmentSchema = z.object({
 const parsedEnvironment = environmentSchema.safeParse(process.env);
 
 if (!parsedEnvironment.success) {
-  console.error(
-    "Configuração de ambiente inválida. Verifique PORT, MONGODB_URI e CORS_ORIGINS.",
-  );
+  console.error("Configuração de ambiente inválida. Verifique PORT, MONGODB_URI e CORS_ORIGINS.");
   process.exit(1);
 }
 
@@ -124,6 +122,11 @@ app.use((error, _request, response, _next) => {
 const server = app.listen(environment.PORT, "0.0.0.0", () => {
   console.info(`ZILENCE API ouvindo na porta ${environment.PORT}.`);
   void connectDatabase(environment.MONGODB_URI);
+});
+
+server.on("error", () => {
+  console.error("Não foi possível iniciar a API. Verifique a porta configurada.");
+  process.exit(1);
 });
 
 let shuttingDown = false;

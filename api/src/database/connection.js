@@ -55,9 +55,7 @@ export function getDatabaseStatus() {
   return {
     configured,
     connected:
-      configured &&
-      connectionState === "connected" &&
-      mongoose.connection.readyState === 1,
+      configured && connectionState === "connected" && mongoose.connection.readyState === 1,
     status: connectionState,
   };
 }
