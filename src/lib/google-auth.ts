@@ -1,8 +1,15 @@
 import { supabase } from "@/integrations/supabase/client";
+import { googleStartDestination } from "@/lib/invite-redirect";
 
 // Google sign-in goes straight through Supabase Auth (no Lovable OAuth broker),
 // so it works on any host listed in Auth Redirect URLs (preview, Vercel).
 export async function signInWithGoogle() {
+  const destination = googleStartDestination(window.location.origin);
+  if (destination) {
+    // The user continues sign-in on Vercel, where the OAuth state is created.
+    window.location.assign(destination);
+    return { error: null };
+  }
   return supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${window.location.origin}/auth` },

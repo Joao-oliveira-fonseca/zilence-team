@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { readOAuthError, signInWithGoogle } from "@/lib/google-auth";
+import { accessUrl } from "@/lib/invite-redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -93,7 +94,7 @@ function AuthPage() {
           email: parsedEmail.data,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/home`,
+            emailRedirectTo: accessUrl("/auth"),
             data: { display_name: name.trim().slice(0, 60) || undefined },
           },
         });
@@ -105,7 +106,7 @@ function AuthPage() {
         else toast.success(t("auth.checkEmail"));
       } else {
         await supabase.auth.resetPasswordForEmail(parsedEmail.data, {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: accessUrl("/reset-password"),
         });
         toast.success(t("auth.resetSent"));
         setMode("signin");

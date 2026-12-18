@@ -58,6 +58,7 @@
 
 ## Ajuste solicitado — Links de e-mail
 - [x] Direcionar novos convites de VALORANT para `https://zilence-team-psi.vercel.app/reset-password`, independentemente de onde o coach envia
+- [x] Direcionar também convites de LoL, recuperação de senha e confirmação de conta para a Vercel; iniciar Google no mesmo host do retorno
 - [ ] Autorizar o destino Vercel em Users → Settings → Advanced → Redirect URLs e disponibilizar esta versão na Vercel (aguarda configuração/publicação pelo usuário)
 - [ ] Publicar site público para os e-mails abrirem sem acesso de espectador (bloqueado: publicação não autorizada)
 
@@ -94,3 +95,6 @@
 - [x] Diagnóstico técnico e plano de implementação apresentados; nada implementado
 - [x] Criar API Node/Express independente em `api/`, com conexão opcional ao Atlas e `/health`, sem alterar o frontend, autenticação ou dados
 - [ ] Conectar ao Atlas e hospedar no Render (aguarda MONGODB_URI e configuração no serviço externo; não conectar o frontend nesta etapa)
+
+## Pedido — Segundo banco adicional
+- [ ] Adicionar conexão separada ao segundo Supabase para os players de VALORANT, mantendo LoL e autenticação atuais (aguarda URL pública do segundo banco e análise de compatibilidade; sem migração/exclusão de dados)
