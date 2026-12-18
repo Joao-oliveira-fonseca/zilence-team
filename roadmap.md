@@ -57,6 +57,8 @@
 - [x] Registros antigos PRIVATE atualizados: avaliações/pools PLAYER e eventos TEAM
 
 ## Ajuste solicitado — Links de e-mail
+- [x] Direcionar novos convites de VALORANT para `https://zilence-team-psi.vercel.app/reset-password`, independentemente de onde o coach envia
+- [ ] Autorizar o destino Vercel em Users → Settings → Advanced → Redirect URLs e disponibilizar esta versão na Vercel (aguarda configuração/publicação pelo usuário)
 - [ ] Publicar site público para os e-mails abrirem sem acesso de espectador (bloqueado: publicação não autorizada)
 
 ## Etapa 5 — Finalization (concluída)

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { inviteRedirect } from "@/lib/invite-redirect";
 
 const inviteSchema = z.object({
   game: z.enum(["lol", "valorant"]).default("lol"),
@@ -35,7 +36,7 @@ export const invitePlayer = createServerFn({ method: "POST" })
     let userId: string | null = null;
     let existing = false;
     const { data: invited, error: inviteError } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
-      redirectTo: data.redirectTo,
+      redirectTo: inviteRedirect(data.game, data.redirectTo),
       data: { display_name: player.nickname },
     });
 
