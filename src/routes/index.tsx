@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Crosshair, Users, CalendarRange } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/common/Logo";
 import { LanguageSwitch } from "@/components/common/LanguageSwitch";
-import { useI18n, type TranslationKey } from "@/i18n";
+import { useI18n } from "@/i18n";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -47,9 +47,6 @@ function Index() {
             <ArrowRight />
           </Link>
         </Button>
-        <div className="mt-14 grid w-full gap-4 text-left md:grid-cols-3">
-          {[{ icon: Users, title: "experience.players", hint: "experience.playersHint" }, { icon: Crosshair, title: "experience.strategy", hint: "experience.strategyHint" }, { icon: CalendarRange, title: "experience.team", hint: "experience.teamHint" }].map((item, index) => <div key={item.title} className="panel competitive-frame p-6"><div className="mb-5 flex items-center justify-between"><item.icon className="size-5 text-primary" /><span aria-hidden="true" className="font-mono text-xs text-muted-foreground">0{index + 1}</span></div><h2 className="font-display text-xl font-semibold uppercase">{t(item.title as TranslationKey)}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t(item.hint as TranslationKey)}</p></div>)}
-        </div>
       </section>
       <footer className="border-t border-border px-6 py-4 text-center text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{t("experience.footer")}</footer>
     </main>
