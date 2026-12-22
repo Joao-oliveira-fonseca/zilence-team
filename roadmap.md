@@ -113,3 +113,12 @@
 ## Pedido — IA dispensada
 - [x] Cancelar resumos e sugestões com AI Gateway a pedido do usuário, removendo a integração em andamento
 - [x] Manter avaliações e anotações existentes intactas; nenhuma geração real de IA executada
+
+## Pedido — Revisão prática sem IA
+- [x] Melhorar resultados de buscas e limpar filtros nas listas de jogadores VALORANT e anotações dos dois jogos
+- [x] Exibir detalhes de notas e comentários das avaliações VALORANT sem precisar abrir edição
+- [x] Refinar tamanho e indicação de salvamento nos formulários VALORANT, preservando lógica e dados
+
+- [x] Incluir clareza na área dos jogadores e acesso rápido ao conteúdo na navegação dos dois jogos
+
+- [x] Compilação automática sem erros; sem testes ou abertura de preview, conforme preferência do usuário

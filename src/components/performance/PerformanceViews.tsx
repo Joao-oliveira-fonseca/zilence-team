@@ -87,6 +87,7 @@ export function PerformanceTab({ player, editable }: { player: Player; editable:
           {t("eval.new")}
         </Button>
       )}
+      {!editable && <p className="rounded-md border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">{t("player.evaluationHint")}</p>}
       {isLoading ? (
         <Loader2 className="mx-auto animate-spin text-muted-foreground" />
       ) : latest ? (

@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -18,11 +18,11 @@ export const categories = ["mechanics", "sense", "communication", "utility", "co
 export function DraftDialog({ title, open, onOpenChange, children, onSave, saving = false, onDelete }: { title: string; open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode; onSave?: () => void; saving?: boolean; onDelete?: () => void }) {
   const { t } = useI18n();
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto">
+    <DialogContent className="max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto">
       <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription className="sr-only">{title}</DialogDescription></DialogHeader>
-      <form onSubmit={(event) => { event.preventDefault(); if (!saving) onSave?.(); }} className="space-y-5">
+      <form aria-busy={saving} onSubmit={(event) => { event.preventDefault(); if (!saving) onSave?.(); }} className="space-y-5">
         {children}
-        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" disabled={saving} onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{t("common.save")}</Button>}</DialogFooter>
+        <DialogFooter className="gap-2">{onDelete && <Button type="button" variant="ghost" className="sm:mr-auto" disabled={saving} onClick={onDelete}>{t("common.delete")}</Button>}<Button type="button" variant="outline" disabled={saving} onClick={() => onOpenChange(false)}>{t("common.close")}</Button>{onSave && <Button type="submit" disabled={saving}>{saving && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}{t(saving ? "common.saving" : "common.save")}</Button>}</DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;

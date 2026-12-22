@@ -182,6 +182,7 @@ export function AppShell() {
 
   return (
     <SidebarProvider>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:border-primary focus:bg-background focus:px-4 focus:py-3 focus:text-sm focus:text-primary">{t("nav.skipContent")}</a>
       <div className="flex min-h-screen w-full">
         <AppSidebar role={member?.role ?? null} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -232,7 +233,7 @@ export function AppShell() {
               </DropdownMenuContent>
             </DropdownMenu>
           </header>
-          <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+          <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:px-8 md:py-8">
             <div className="mx-auto w-full max-w-[1600px]"><Outlet /></div>
           </main>
         </div>

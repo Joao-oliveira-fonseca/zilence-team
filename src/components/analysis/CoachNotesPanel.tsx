@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { EmptyState } from "@/components/common/Page";
+import { ListFeedback } from "@/components/common/ListFeedback";
 import { supabase } from "@/integrations/supabase/client";
 import { coachNotesQueryOptions, playersQueryOptions } from "@/lib/queries";
 import { COACH_NOTE_CATEGORIES, type CoachNote } from "@/lib/analysis";
@@ -75,13 +76,14 @@ export function CoachNotesPanel() {
         <p className="text-xs text-muted-foreground">{t("notes.privateHint")}</p>
       </div>
       <div className="mb-4 flex flex-col gap-2 lg:flex-row">
-        <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" placeholder={t("notes.search")} value={search} onChange={(event) => setSearch(event.target.value)} /></div>
-        <Select value={category} onValueChange={setCategory}><SelectTrigger className="lg:w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>{t("notes.category")}: {t("common.all")}</SelectItem>{COACH_NOTE_CATEGORIES.map((item) => <SelectItem key={item} value={item}>{t(`noteCat.${item}`)}</SelectItem>)}</SelectContent></Select>
-        <Select value={playerId} onValueChange={setPlayerId}><SelectTrigger className="lg:w-44"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>{t("notes.player")}: {t("common.all")}</SelectItem><SelectItem value={NONE}>{t("common.none")}</SelectItem>{players.map((player) => <SelectItem key={player.id} value={player.id}>{player.nickname}</SelectItem>)}</SelectContent></Select>
+        <div className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><Input className="pl-9" aria-label={t("notes.search")} placeholder={t("notes.search")} value={search} onChange={(event) => setSearch(event.target.value)} /></div>
+        <Select value={category} onValueChange={setCategory}><SelectTrigger aria-label={t("notes.category")} className="lg:w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>{t("notes.category")}: {t("common.all")}</SelectItem>{COACH_NOTE_CATEGORIES.map((item) => <SelectItem key={item} value={item}>{t(`noteCat.${item}`)}</SelectItem>)}</SelectContent></Select>
+        <Select value={playerId} onValueChange={setPlayerId}><SelectTrigger aria-label={t("notes.player")} className="lg:w-44"><SelectValue /></SelectTrigger><SelectContent><SelectItem value={ALL}>{t("notes.player")}: {t("common.all")}</SelectItem><SelectItem value={NONE}>{t("common.none")}</SelectItem>{players.map((player) => <SelectItem key={player.id} value={player.id}>{player.nickname}</SelectItem>)}</SelectContent></Select>
         <Button onClick={() => { setEditing(null); setDialogOpen(true); }}><Plus />{t("notes.new")}</Button>
       </div>
 
-      {shown.length === 0 ? <EmptyState text={t("notes.empty")} action={<Button variant="soft" onClick={() => { setEditing(null); setDialogOpen(true); }}><Plus />{t("notes.new")}</Button>} /> : (
+      <ListFeedback shown={shown.length} total={notes.length} filtered={Boolean(search) || category !== ALL || playerId !== ALL} onClear={() => { setSearch(""); setCategory(ALL); setPlayerId(ALL); }} />
+      {shown.length === 0 ? <EmptyState text={t(notes.length ? "list.noMatches" : "notes.empty")} {...(!notes.length ? { action: <Button variant="soft" onClick={() => { setEditing(null); setDialogOpen(true); }}><Plus />{t("notes.new")}</Button> } : {})} /> : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((note) => (
             <article key={note.id} className="panel group flex min-h-56 flex-col p-4">

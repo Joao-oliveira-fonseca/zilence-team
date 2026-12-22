@@ -1,6 +1,16 @@
 import type { Dictionary } from "./pt";
 
 export const es: Dictionary = {
+  "nav.skipContent": "Ir al contenido",
+  "player.evaluationHint": "Aquí puedes ver las evaluaciones compartidas por el coach. Abre los comentarios para entender cada nota; las evaluaciones anteriores permanecen en el historial. Si falta algo, pide al coach que revise el contenido compartido.",
+
+  "list.count": "Mostrando {shown} de {total} registros cargados",
+  "list.clear": "Limpiar filtros",
+  "list.noMatches": "No hay resultados para esta búsqueda o filtro. Limpia los filtros para ver los registros disponibles.",
+  "eval.details": "Ver notas y comentarios",
+  "eval.unscored": "Sin nota",
+  "eval.noComments": "No hay comentarios registrados para esta categoría.",
+
   "nav.menu": "Menú de navegación",
   "nav.menuHint": "Elige una sección del equipo.",
   "nav.toggleMenu": "Abrir o contraer menú",

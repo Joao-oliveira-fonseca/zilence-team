@@ -1,5 +1,15 @@
 // Source dictionary. Every other language must provide the same keys.
 export const pt = {
+  "nav.skipContent": "Ir para o conteúdo",
+  "player.evaluationHint": "Aqui você vê as avaliações compartilhadas pelo coach. Abra os comentários para entender cada nota; avaliações antigas ficam no histórico. Se algo estiver faltando, peça ao coach para conferir o compartilhamento.",
+
+  "list.count": "Exibindo {shown} de {total} registros carregados",
+  "list.clear": "Limpar filtros",
+  "list.noMatches": "Nenhum resultado para esta busca ou filtro. Limpe os filtros para ver os registros disponíveis.",
+  "eval.details": "Ver notas e comentários",
+  "eval.unscored": "Sem nota",
+  "eval.noComments": "Nenhum comentário registrado para esta categoria.",
+
   "nav.menu": "Menu de navegação",
   "nav.menuHint": "Escolha uma área da equipe.",
   "nav.toggleMenu": "Abrir ou recolher menu",
