@@ -160,10 +160,18 @@
 }
 
 @utility auth-backdrop {
-  background:
-    radial-gradient(60% 50% at 85% 10%, oklch(0.721 0.187 47.6 / 16%), transparent 70%),
-    radial-gradient(40% 40% at 0% 100%, oklch(0.721 0.187 47.6 / 8%), transparent 70%),
-    var(--color-background);
+  background-color: var(--background);
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px), var(--border) 12.5%);
+    opacity: 0.25;
+  }
 }
 
 @utility fade-up {
@@ -178,6 +186,28 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up { animation: none; }
+    .panel { transition: none; }
+  }
+}
+
+@utility competitive-frame {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -1px;
+    width: 36px;
+    height: 36px;
+    border-top: 2px solid var(--primary);
+    border-right: 2px solid var(--primary);
+    pointer-events: none;
   }
 }
 

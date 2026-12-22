@@ -98,3 +98,8 @@
 
 ## Pedido — Segundo banco adicional
 - [x] Segundo banco dispensado pelo usuário; manter conexões, autenticação e dados atuais
+
+## Pedido — Fluidez e acabamento visual
+- [x] Melhorar entrada pública e tela de login, preservando autenticação e identidade preto/laranja
+- [x] Refinar navegação, contexto da modalidade e apresentação compartilhada de LoL e VALORANT
+- [x] Melhorar cartões, títulos, abas e estados vazios sem alterar funcionalidades ou dados

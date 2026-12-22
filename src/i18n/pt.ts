@@ -1,5 +1,18 @@
 // Source dictionary. Every other language must provide the same keys.
 export const pt = {
+  "experience.label": "Competitive workspace",
+  "experience.title": "Duas modalidades. Uma mentalidade.",
+  "experience.subtitle": "Organize a equipe, acompanhe a evolução e prepare cada próximo jogo.",
+  "experience.players": "Evolução individual",
+  "experience.playersHint": "Elenco, avaliações e histórico em um só lugar.",
+  "experience.strategy": "Preparação estratégica",
+  "experience.strategyHint": "Composições, draft e quadros táticos para planejar com clareza.",
+  "experience.team": "Rotina de equipe",
+  "experience.teamHint": "Agenda e operações para manter o time alinhado.",
+  "experience.access": "Acesso da equipe",
+  "experience.footer": "ZILENCE · Gestão competitiva",
+  "experience.workspace": "Ambiente de trabalho",
+
   "common.save": "Salvar",
   "common.saving": "Salvando...",
   "common.cancel": "Cancelar",

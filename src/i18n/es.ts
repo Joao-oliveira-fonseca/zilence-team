@@ -1,6 +1,18 @@
 import type { Dictionary } from "./pt";
 
 export const es: Dictionary = {
+  "experience.label": "Competitive workspace",
+  "experience.title": "Dos modalidades. Una mentalidad.",
+  "experience.subtitle": "Organiza el equipo, sigue la evolución y prepara cada próximo partido.",
+  "experience.players": "Evolución individual",
+  "experience.playersHint": "Plantilla, evaluaciones e historial en un solo lugar.",
+  "experience.strategy": "Preparación estratégica",
+  "experience.strategyHint": "Composiciones, draft y mapas tácticos para planificar con claridad.",
+  "experience.team": "Rutina de equipo",
+  "experience.teamHint": "Agenda y operaciones para mantener al equipo coordinado.",
+  "experience.access": "Acceso del equipo",
+  "experience.footer": "ZILENCE · Gestión competitiva",
+  "experience.workspace": "Espacio de trabajo",
   "common.save": "Guardar",
   "common.saving": "Guardando...",
   "common.cancel": "Cancelar",

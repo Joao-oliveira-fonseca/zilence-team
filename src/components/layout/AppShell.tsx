@@ -92,10 +92,10 @@ function AppSidebar({ role }: { role: AppRole | null }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="px-3 py-4">
+      <SidebarHeader className="border-b border-sidebar-border px-3 py-5">
         {collapsed ? <LogoMark className="mx-auto size-8" src={team?.logo_url ?? null} alt={team?.name ?? "ZILENCE"} /> : <LogoLockup name={team?.name ?? "ZILENCE"} slogan={team?.slogan ?? "BUILT TO COMPETE."} logoUrl={team?.logo_url ?? null} />}
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="pt-3">
         {items.length > 0 && (
           <SidebarGroup>
             <SidebarGroupLabel className="eyebrow">
@@ -114,7 +114,7 @@ function AppSidebar({ role }: { role: AppRole | null }) {
                           search={isValorant ? { section } : {}}
                           onClick={() => setOpenMobile(false)}
                           className={cn(
-                            "relative font-medium",
+                            "relative min-h-10 font-medium transition-colors",
                             active && "text-primary before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-0.5 before:rounded-full before:bg-primary",
                           )}
                         >
@@ -132,7 +132,10 @@ function AppSidebar({ role }: { role: AppRole | null }) {
       </SidebarContent>
       <SidebarFooter className="px-3 pb-4">
         {!collapsed && (
-          <p className="font-display text-[10px] font-semibold tracking-[0.3em] text-muted-foreground">{team?.slogan ?? "BUILT TO COMPETE."}</p>
+          <div className="rounded-lg border border-sidebar-border bg-sidebar-accent p-3">
+            <div className="mb-2 flex items-center gap-2"><Shield className="size-3.5 text-primary" /><span className="font-display text-xs font-semibold tracking-wider">{t(isValorant ? "game.valorant" : "game.lol")}</span></div>
+            <p className="font-display text-[10px] font-semibold tracking-[0.2em] text-muted-foreground">{team?.slogan ?? "BUILT TO COMPETE."}</p>
+          </div>
         )}
       </SidebarFooter>
     </Sidebar>
@@ -151,6 +154,11 @@ export function AppShell() {
   const navigate = useNavigate();
   const synced = useRef(false);
   const isValorant = useRouterState({ select: (s) => s.location.pathname === "/valorant" || s.location.pathname === "/valorant-player" });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const searchStr = useRouterState({ select: (s) => s.location.searchStr });
+  const isValorantPlayer = pathname === "/valorant-player";
+  const section = new URLSearchParams(searchStr).get("section") ?? (isValorantPlayer ? "dashboard" : "overview");
+  const currentItem = navFor(member?.role ?? null).find((item) => isValorant ? item.to === `/${section}` : pathname === item.to || pathname.startsWith(item.to + "/"));
 
   // Apply the language saved on the account once per session.
   useEffect(() => {
@@ -176,10 +184,10 @@ export function AppShell() {
       <div className="flex min-h-screen w-full">
         <AppSidebar role={member?.role ?? null} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur md:px-5">
+          <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur md:gap-4 md:px-6">
             <SidebarTrigger />
             {(member?.role === "coach" || member?.role === "player") && <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button variant="ghost" size="sm" className="min-w-0" aria-label={t("game.choose")}><span className="truncate">{t(isValorant ? "game.valorant" : "game.lol")}</span><ChevronDown className="size-4 shrink-0" /></Button></DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild><Button variant="outline" size="sm" className="min-w-0 border-border bg-surface" aria-label={t("game.choose")}><Shield className="size-3.5 shrink-0 text-primary" /><span className="truncate">{t(isValorant ? "game.valorant" : "game.lol")}</span><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="start"><DropdownMenuLabel>{t("game.choose")}</DropdownMenuLabel>
                 {member.role === "coach" ? <>
                   <DropdownMenuItem asChild><Link to="/overview">{t("game.lol")}</Link></DropdownMenuItem>
@@ -190,11 +198,12 @@ export function AppShell() {
                 </>}
               </DropdownMenuContent>
             </DropdownMenu>}
+            {currentItem && <div className="hidden min-w-0 items-center gap-3 border-l border-border pl-4 md:flex"><span className="text-xs text-muted-foreground">{t(member?.role === "coach" ? "nav.coachArea" : "nav.playerArea")}</span><span aria-hidden="true" className="text-muted-foreground">/</span><span className="truncate text-xs font-medium">{t(currentItem.label)}</span></div>}
             <div className="flex-1" />
             {!isValorant && <NotificationCenter />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-md px-1.5 py-1 hover:bg-accent">
+                <button className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                   <Avatar className="size-8 ring-1 ring-border">
                     {avatar && <AvatarImage src={avatar} alt={name} />}
                     <AvatarFallback className="bg-surface font-display text-xs">{initials(name)}</AvatarFallback>
@@ -222,8 +231,8 @@ export function AppShell() {
               </DropdownMenuContent>
             </DropdownMenu>
           </header>
-          <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
-            <Outlet />
+          <main className="min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8">
+            <div className="mx-auto w-full max-w-[1600px]"><Outlet /></div>
           </main>
         </div>
       </div>

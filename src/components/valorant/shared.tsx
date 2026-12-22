@@ -61,7 +61,7 @@ export function Subviews({ items }: { items: readonly { id: string; label: Trans
 
 export function Band({ title, children, action }: { title: TranslationKey; children: ReactNode; action?: ReactNode }) {
   const { t } = useI18n();
-  return <section className="min-w-0 border-t border-border py-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-xl font-semibold uppercase">{t(title)}</h2>{action}</div>{children}</section>;
+  return <section className="panel mb-5 min-w-0 p-5"><div className="mb-5 flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between"><h2 className="font-display text-xl font-semibold uppercase">{t(title)}</h2>{action}</div>{children}</section>;
 }
 
 export function AddButton({ label, onClick }: { label: TranslationKey; onClick: () => void }) {

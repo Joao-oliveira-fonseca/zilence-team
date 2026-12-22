@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Crosshair, Loader2, Shield, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { readOAuthError, signInWithGoogle } from "@/lib/google-auth";
 import { accessUrl } from "@/lib/invite-redirect";
@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LogoLockup } from "@/components/common/Logo";
 import { LanguageSwitch } from "@/components/common/LanguageSwitch";
-import { useI18n } from "@/i18n";
+import { useI18n, type TranslationKey } from "@/i18n";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -132,14 +132,24 @@ function AuthPage() {
 
   return (
     <main className="auth-backdrop flex min-h-screen flex-col">
-      <header className="flex items-center justify-between px-6 py-5">
+      <header className="flex items-center justify-between border-b border-border px-6 py-5 lg:px-10">
         <Link to="/">
           <LogoLockup />
         </Link>
         <LanguageSwitch />
       </header>
-      <div className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="panel fade-up w-full max-w-sm p-7">
+      <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:px-10 lg:py-16">
+        <section className="fade-up hidden lg:block">
+          <p className="eyebrow text-primary">{t("experience.label")}</p>
+          <h2 className="mt-5 max-w-lg font-display text-6xl font-bold uppercase leading-[0.95]">{t("experience.title")}</h2>
+          <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">{t("experience.subtitle")}</p>
+          <div className="mt-8 flex flex-wrap gap-2"><span className="rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold">League of Legends</span><span className="rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold">VALORANT</span></div>
+          <div className="mt-10 space-y-5 border-t border-border pt-7">
+            {[{ icon: Users, title: "experience.players", hint: "experience.playersHint" }, { icon: Crosshair, title: "experience.strategy", hint: "experience.strategyHint" }, { icon: Shield, title: "experience.team", hint: "experience.teamHint" }].map((item) => <div key={item.title} className="flex items-start gap-4"><div className="grid size-10 shrink-0 place-items-center rounded-lg border border-border bg-surface"><item.icon className="size-4 text-primary" /></div><div><p className="text-sm font-medium">{t(item.title as TranslationKey)}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(item.hint as TranslationKey)}</p></div></div>)}
+          </div>
+        </section>
+        <div className="panel competitive-frame fade-up mx-auto w-full max-w-md p-7 sm:p-9">
+          <div className="mb-6 flex items-center gap-2 border-b border-border pb-4"><Shield className="size-4 text-primary" /><p className="eyebrow">{t("experience.access")}</p></div>
           <h1 className="font-display text-3xl font-bold uppercase tracking-wide">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
 
@@ -188,7 +198,7 @@ function AuthPage() {
                 <div className="h-px flex-1 bg-border" />
               </div>
               <div className="space-y-2">
-                <Button type="button" variant="outline" className="google-btn h-10 w-full" disabled={busy} onClick={social}>
+                <Button type="button" variant="outline" className="google-btn h-10 w-full gap-2.5 px-3 text-sm font-medium" disabled={busy} onClick={social}>
                   <GoogleLogo />
                   {t("auth.google")}
                 </Button>
@@ -211,6 +221,7 @@ function AuthPage() {
           </div>
         </div>
       </div>
+      <footer className="border-t border-border px-6 py-4 text-center text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{t("experience.footer")}</footer>
     </main>
   );
 }
