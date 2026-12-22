@@ -109,3 +109,7 @@
 - [x] Revisar as quatro áreas de jogador de LoL e VALORANT com a conta autorizada, troca de modalidade e fechamento do menu móvel
 - [x] Confirmar botão de fechar menu, nomes traduzidos, identificação da conta, menu completo após redimensionamento e navegação/rolagem do calendário; compilação automática sem erros
 - [ ] Revisar formulários e gravações de coach nos dois jogos e dados de jogador vinculado (bloqueado: conta autorizada é player sem vínculo; não alterar papéis nem registros existentes para a revisão)
+
+## Pedido — IA dispensada
+- [x] Cancelar resumos e sugestões com AI Gateway a pedido do usuário, removendo a integração em andamento
+- [x] Manter avaliações e anotações existentes intactas; nenhuma geração real de IA executada
