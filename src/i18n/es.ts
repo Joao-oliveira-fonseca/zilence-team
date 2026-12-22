@@ -1,6 +1,15 @@
 import type { Dictionary } from "./pt";
 
 export const es: Dictionary = {
+  "highlights.title": "Ver resumen de {name}",
+  "highlights.source": "Evaluación más reciente · {date}. Comentarios escritos por el coach.",
+  "highlights.rule": "Resumen sin IA, según la leyenda: 4–5 = fortalezas; menos de 3 = atención; de 3 a menos de 4 = nivel esperado. Abre para consultar, sin modificar las notas.",
+  "highlights.strengths": "Puntos fuertes",
+  "highlights.attention": "Puntos de atención",
+  "highlights.noStrengths": "Ninguna categoría con nota 4 o superior en esta evaluación.",
+  "highlights.noAttention": "Ninguna categoría evaluada con nota inferior a 3.",
+  "highlights.expected": "En el nivel esperado: {names}.",
+  "highlights.unscored": "Categorías sin nota válida: {count}. No se incluyen en el resumen.",
   "nav.skipContent": "Ir al contenido",
   "player.evaluationHint": "Aquí puedes ver las evaluaciones compartidas por el coach. Abre los comentarios para entender cada nota; las evaluaciones anteriores permanecen en el historial. Si falta algo, pide al coach que revise el contenido compartido.",
 

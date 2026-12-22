@@ -132,3 +132,7 @@
 ## Pedido — Resumos de avaliações cancelados
 - [x] Cancelar a nova adição de AI Gateway após o usuário informar que não precisa de IA
 - [x] Remover a dependência e os tipos preparados; manter avaliações e telas intactas, sem geração de IA
+
+## Pedido — Resumos sem IA
+- [x] Adicionar resumos consultáveis por jogador com notas e comentários da avaliação mais recente, nos dois jogos
+- [ ] Conferir compilação e regras de classificação sem modificar registros existentes

@@ -1,5 +1,14 @@
 // Source dictionary. Every other language must provide the same keys.
 export const pt = {
+  "highlights.title": "Ver resumo de {name}",
+  "highlights.source": "Avaliação mais recente · {date}. Comentários escritos pelo coach.",
+  "highlights.rule": "Resumo sem IA, conforme a legenda: 4–5 = pontos fortes; abaixo de 3 = atenção; 3 até menos de 4 = nível esperado. Abra para consultar, sem alterar as notas.",
+  "highlights.strengths": "Pontos fortes",
+  "highlights.attention": "Pontos de atenção",
+  "highlights.noStrengths": "Nenhuma categoria com nota 4 ou superior nesta avaliação.",
+  "highlights.noAttention": "Nenhuma categoria avaliada com nota abaixo de 3.",
+  "highlights.expected": "No nível esperado: {names}.",
+  "highlights.unscored": "Categorias sem nota válida: {count}. Não entram no resumo.",
   "nav.skipContent": "Ir para o conteúdo",
   "player.evaluationHint": "Aqui você vê as avaliações compartilhadas pelo coach. Abra os comentários para entender cada nota; avaliações antigas ficam no histórico. Se algo estiver faltando, peça ao coach para conferir o compartilhamento.",
 

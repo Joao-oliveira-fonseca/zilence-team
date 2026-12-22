@@ -1,6 +1,8 @@
 import { InviteDialog } from "@/components/players/AccountDialogs";
 import { StarLegend } from "@/components/common/StarLegend";
 import { ListFeedback } from "@/components/common/ListFeedback";
+import { EvaluationHighlights } from "@/components/common/EvaluationHighlights";
+import { latestPlayerEvaluations } from "@/lib/evaluation-highlights";
 import { useState } from "react";
 import { Star, UserRound } from "lucide-react";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -130,9 +132,10 @@ function EvaluationEditor({ evaluation, onClose }: { evaluation: ValEvaluation |
 export function EvaluationScreen() {
   const { t } = useI18n();
   const { data: evaluations } = useEvaluations();
+  const { data: players } = usePlayers();
   const [editing, setEditing] = useState<ValEvaluation | "new" | null>(null);
   return <><AddButton label="eval.new" onClick={() => setEditing("new")} /><div className="mt-5"><Subviews items={[
-    { id: "evaluations", label: "val.evaluations", content: <EvaluationList evaluations={evaluations} onSelect={setEditing} /> },
+    { id: "evaluations", label: "val.evaluations", content: <><div className="mb-5 space-y-3">{latestPlayerEvaluations(evaluations).map((e) => <EvaluationHighlights key={e.id} name={players.find((p) => p.id === e.player_id)?.nickname ?? "—"} date={e.evaluated_at} metrics={categories.map((c) => ({ id: c, label: t(`val.cat.${c}`), score: numericScores(e.scores)[c], comment: textComments(e.comments)[c] ?? "" }))} />)}</div><EvaluationList evaluations={evaluations} onSelect={setEditing} /></> },
     { id: "performance", label: "val.performance", content: <><div className="grid grid-cols-2 gap-3 lg:grid-cols-3">{categories.map((c) => { const values = evaluations.map((e) => numericScores(e.scores)[c]).filter((v): v is number => typeof v === "number"); return <StatCard key={c} label={t(`val.cat.${c}`)} value={values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2) : "—"} />; })}</div><Band title="eval.evolution"><EvaluationList evaluations={evaluations} onSelect={setEditing} /></Band></> },
     { id: "reports", label: "val.reports", content: <EvaluationList evaluations={evaluations} onSelect={setEditing} /> },
   ]} /></div>{editing && <EvaluationEditor key={editing === "new" ? "new" : editing.id} evaluation={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}</>;

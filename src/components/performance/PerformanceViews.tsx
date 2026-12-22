@@ -6,6 +6,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState } from "@/components/common/Page";
+import { EvaluationHighlights } from "@/components/common/EvaluationHighlights";
 import { Stars } from "@/components/common/Stars";
 import { EvaluationDialog } from "./EvaluationDialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -88,6 +89,7 @@ export function PerformanceTab({ player, editable }: { player: Player; editable:
         </Button>
       )}
       {!editable && <p className="rounded-md border border-border bg-surface p-3 text-xs leading-relaxed text-muted-foreground">{t("player.evaluationHint")}</p>}
+      {editable && latest && <EvaluationHighlights name={player.nickname} date={latest.evaluated_at} metrics={CATEGORY_KEYS.map((c) => ({ id: c, label: t(`cat.${c}`), score: typeof latest[avgField[c]] === "number" ? Number(latest[avgField[c]]) : null, comment: typeof latest.comments === "object" && latest.comments !== null && !Array.isArray(latest.comments) && typeof latest.comments[c] === "string" ? latest.comments[c] : "" }))} />}
       {isLoading ? (
         <Loader2 className="mx-auto animate-spin text-muted-foreground" />
       ) : latest ? (
