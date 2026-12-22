@@ -122,3 +122,9 @@
 - [x] Incluir clareza na área dos jogadores e acesso rápido ao conteúdo na navegação dos dois jogos
 
 - [x] Compilação automática sem erros; sem testes ou abertura de preview, conforme preferência do usuário
+
+## Pedido — Testar e abrir o preview
+- [x] Executar testes existentes: 19 testes passaram em 4 arquivos
+- [x] Abrir e testar entrada, login, recuperação sem envio de e-mail e idiomas em 1280px, 390px e 320px
+- [x] Testar oito áreas de player nos dois jogos, troca de modalidade, fechamento de menu móvel e atalho de teclado; sem overflow horizontal
+- [ ] Conferir filtros, detalhes de avaliações e gravações como coach e jogador vinculado (bloqueado: conta autorizada é player sem vínculo; não alterar papéis ou registros reais)
