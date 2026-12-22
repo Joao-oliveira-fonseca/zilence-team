@@ -128,3 +128,7 @@
 - [x] Abrir e testar entrada, login, recuperação sem envio de e-mail e idiomas em 1280px, 390px e 320px
 - [x] Testar oito áreas de player nos dois jogos, troca de modalidade, fechamento de menu móvel e atalho de teclado; sem overflow horizontal
 - [ ] Conferir filtros, detalhes de avaliações e gravações como coach e jogador vinculado (bloqueado: conta autorizada é player sem vínculo; não alterar papéis ou registros reais)
+
+## Pedido — Resumos de avaliações cancelados
+- [x] Cancelar a nova adição de AI Gateway após o usuário informar que não precisa de IA
+- [x] Remover a dependência e os tipos preparados; manter avaliações e telas intactas, sem geração de IA
