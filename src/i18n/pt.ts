@@ -1,5 +1,10 @@
 // Source dictionary. Every other language must provide the same keys.
 export const pt = {
+  "nav.menu": "Menu de navegação",
+  "nav.menuHint": "Escolha uma área da equipe.",
+  "nav.toggleMenu": "Abrir ou recolher menu",
+  "nav.account": "Menu da conta de {name}",
+  "ops.scrollCalendar": "Deslize o calendário para os lados para ver todos os dias, ou escolha Agenda.",
   "experience.label": "Competitive workspace",
   "experience.title": "Duas modalidades. Uma mentalidade.",
   "experience.subtitle": "Organize a equipe, acompanhe a evolução e prepare cada próximo jogo.",

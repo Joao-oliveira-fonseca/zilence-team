@@ -104,9 +104,9 @@ export function CalendarView({ events, players, notes, canEdit }: { events: Cale
             </Select>
           ) : (
             <>
-              <Button variant="outline" size="icon" aria-label={t("common.cancel")} onClick={() => move(-1)}><ChevronLeft /></Button>
+              <Button variant="outline" size="icon" aria-label={t("val.previous")} onClick={() => move(-1)}><ChevronLeft /></Button>
               <Button variant="outline" size="sm" onClick={() => setCursor(new Date())}>{t("ops.today")}</Button>
-              <Button variant="outline" size="icon" aria-label={t("common.confirm")} onClick={() => move(1)}><ChevronRight /></Button>
+              <Button variant="outline" size="icon" aria-label={t("val.next")} onClick={() => move(1)}><ChevronRight /></Button>
             </>
           )}
           {canEdit && <Button size="sm" onClick={openCreate}><Plus />{t("ops.addEvent")}</Button>}
@@ -114,9 +114,10 @@ export function CalendarView({ events, players, notes, canEdit }: { events: Cale
       </div>
 
       {view !== "agenda" && <h2 className="mb-3 font-display text-xl font-semibold capitalize">{title}</h2>}
+      {view !== "agenda" && <p className="mb-3 text-xs text-muted-foreground md:hidden">{t("ops.scrollCalendar")}</p>}
 
       {view === "month" && (
-        <div className="overflow-x-auto">
+        <div role="region" aria-label={t("ops.monthly")} tabIndex={0} className="overflow-x-auto rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
           <div className="min-w-[760px]">
             <div className="grid grid-cols-7 border-b border-border pb-2">
               {days.slice(0, 7).map((day) => <div key={day.toISOString()} className="eyebrow text-center">{new Intl.DateTimeFormat(locale, { weekday: "short" }).format(day)}</div>)}
@@ -137,7 +138,7 @@ export function CalendarView({ events, players, notes, canEdit }: { events: Cale
       )}
 
       {view === "week" && (
-        <div className="overflow-x-auto">
+        <div role="region" aria-label={t("ops.weekly")} tabIndex={0} className="overflow-x-auto rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
           <div className="grid min-w-[840px] grid-cols-7 gap-2">
             {days.map((day) => {
               const dayEvents = byDay.get(localDateKey(day)) ?? [];

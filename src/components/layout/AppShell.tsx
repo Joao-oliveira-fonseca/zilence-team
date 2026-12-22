@@ -78,8 +78,8 @@ function navFor(role: AppRole | null) {
 
 function AppSidebar({ role }: { role: AppRole | null }) {
   const { t } = useI18n();
-  const { state, setOpenMobile } = useSidebar();
-  const collapsed = state === "collapsed";
+  const { state, setOpenMobile, isMobile } = useSidebar();
+  const collapsed = !isMobile && state === "collapsed";
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   const isValorantPlayer = pathname === "/valorant-player";
@@ -92,7 +92,7 @@ function AppSidebar({ role }: { role: AppRole | null }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border px-3 py-5">
+      <SidebarHeader className={cn("border-b border-sidebar-border px-3 py-5", isMobile && "pr-14")}>
         {collapsed ? <LogoMark className="mx-auto size-8" src={team?.logo_url ?? null} alt={team?.name ?? "ZILENCE"} /> : <LogoLockup name={team?.name ?? "ZILENCE"} slogan={team?.slogan ?? "BUILT TO COMPETE."} logoUrl={team?.logo_url ?? null} />}
       </SidebarHeader>
       <SidebarContent className="pt-3">
@@ -112,6 +112,7 @@ function AppSidebar({ role }: { role: AppRole | null }) {
                         <Link
                           to={isValorantPlayer ? "/valorant-player" : isValorant ? "/valorant" : item.to}
                           search={isValorant ? { section } : {}}
+                          aria-current={active ? "page" : undefined}
                           onClick={() => setOpenMobile(false)}
                           className={cn(
                             "relative min-h-10 font-medium transition-colors",
@@ -203,7 +204,7 @@ export function AppShell() {
             {!isValorant && <NotificationCenter />}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                <button aria-label={t("nav.account", { name })} className="flex min-h-10 shrink-0 items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                   <Avatar className="size-8 ring-1 ring-border">
                     {avatar && <AvatarImage src={avatar} alt={name} />}
                     <AvatarFallback className="bg-surface font-display text-xs">{initials(name)}</AvatarFallback>

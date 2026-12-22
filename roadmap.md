@@ -103,3 +103,9 @@
 - [x] Melhorar entrada pública e tela de login, preservando autenticação e identidade preto/laranja
 - [x] Refinar navegação, contexto da modalidade e apresentação compartilhada de LoL e VALORANT
 - [x] Melhorar cartões, títulos, abas e estados vazios sem alterar funcionalidades ou dados
+
+## Pedido — Revisão desktop e celular
+- [x] Revisar entrada, controles de login, troca PT/ES e retorno de recuperação inválida em 1280px, 390px e 320px; sem envio real de e-mail
+- [x] Revisar as quatro áreas de jogador de LoL e VALORANT com a conta autorizada, troca de modalidade e fechamento do menu móvel
+- [x] Confirmar botão de fechar menu, nomes traduzidos, identificação da conta, menu completo após redimensionamento e navegação/rolagem do calendário; compilação automática sem erros
+- [ ] Revisar formulários e gravações de coach nos dois jogos e dados de jogador vinculado (bloqueado: conta autorizada é player sem vínculo; não alterar papéis nem registros existentes para a revisão)

@@ -1,6 +1,11 @@
 import type { Dictionary } from "./pt";
 
 export const es: Dictionary = {
+  "nav.menu": "Menú de navegación",
+  "nav.menuHint": "Elige una sección del equipo.",
+  "nav.toggleMenu": "Abrir o contraer menú",
+  "nav.account": "Menú de la cuenta de {name}",
+  "ops.scrollCalendar": "Desliza el calendario hacia los lados para ver todos los días, o elige Agenda.",
   "experience.label": "Competitive workspace",
   "experience.title": "Dos modalidades. Una mentalidad.",
   "experience.subtitle": "Organiza el equipo, sigue la evolución y prepara cada próximo partido.",
