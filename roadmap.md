@@ -97,4 +97,4 @@
 - [ ] Conectar ao Atlas e hospedar no Render (aguarda MONGODB_URI e configuração no serviço externo; não conectar o frontend nesta etapa)
 
 ## Pedido — Segundo banco adicional
-- [ ] Adicionar conexão separada ao segundo Supabase para os players de VALORANT, mantendo LoL e autenticação atuais (aguarda URL pública do segundo banco e análise de compatibilidade; sem migração/exclusão de dados)
+- [x] Segundo banco dispensado pelo usuário; manter conexões, autenticação e dados atuais
